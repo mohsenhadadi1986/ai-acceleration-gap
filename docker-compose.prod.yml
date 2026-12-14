@@ -1,0 +1,36 @@
+# Production overlay for deployment under ai-eos.it (subpath or subdomain).
+# Usage on the VPS:
+#   cp .env.example .env   # then edit secrets + VITE_BASE_PATH / DOMAIN
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+#
+# Typical layout:
+#   https://ai-eos.it/acceleration-gap/          → nginx (frontend)
+#   https://ai-eos.it/acceleration-gap/api/...   → proxied to FastAPI
+# See DEPLOYMENT.md for HTTPS / reverse-proxy details.
+
+services:
+  db:
+    ports: []  # do not expose Postgres publicly in production
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    environment:
+      # Internal Compose DNS — Postgres is not published in production
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:-gap}@db:5432/${POSTGRES_DB:-acceleration_gap}
+      ENVIRONMENT: production
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://ai-eos.it,https://www.ai-eos.it}
+      ROOT_PATH: ${ROOT_PATH:-/acceleration-gap}
+      LOG_LEVEL: ${LOG_LEVEL:-WARNING}
+    ports: []  # traffic comes through nginx only
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/acceleration-gap/api/v1}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/acceleration-gap/}
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"

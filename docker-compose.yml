@@ -1,0 +1,75 @@
+# Primary local path:  docker compose up --build
+# Works on Windows / macOS / Linux.
+#
+# URLs after startup:
+#   Frontend  http://localhost:3000
+#   API docs  http://localhost:8000/docs
+#   Health    http://localhost:8000/api/v1/health
+#
+# Hot-reload dev overlay:  docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Production overlay:      docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+
+name: acceleration-gap
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gap}
+      POSTGRES_DB: ${POSTGRES_DB:-acceleration_gap}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gap} -d ${POSTGRES_DB:-acceleration_gap}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      # Local compose publishes Postgres on the host. Connecting via
+      # host.docker.internal works on Docker Desktop and on Linux hosts
+      # even when container-bridge TCP is restricted. Production override
+      # switches back to the internal `db` hostname (see docker-compose.prod.yml).
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:-gap}@host.docker.internal:5432/${POSTGRES_DB:-acceleration_gap}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
