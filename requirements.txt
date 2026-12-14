@@ -1,0 +1,18 @@
+# Core scientific stack
+numpy>=1.24
+scipy>=1.11
+matplotlib>=3.8
+PyYAML>=6.0
+
+# API
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.0
+
+# Dev / tests
+pytest>=7.4
+pytest-cov>=4.1
+
+# Optional notebooks
+jupyter>=1.0
+ipywidgets>=8.0

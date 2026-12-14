@@ -1,0 +1,106 @@
+id: adoption_overload
+title: "When AI worsens overload: g > ηQ"
+section: "The software-team model"
+order: 2
+intuition: >
+  Let AI adoption raise both generation and validation — but not necessarily by the
+  same amount. If the generation boost outruns the quality-weighted validation boost,
+  raising adoption makes the overload ratio worse. That rule is g > ηQ. The four forces
+  map here: AI capability → g, compute/tooling → G₀, learning/review practice → η and Q,
+  competition/urgency → adoption A.
+equation: "G=G_0(1+gA),\\; V=V_0(1+\\eta Q A),\\quad \\frac{d}{dA}\\Bigl(\\frac{G}{V}\\Bigr)>0 \\iff g>\\eta Q"
+notice:
+  - "Slide g above ηQ and the map turns 'worsens' — that is the headline condition."
+  - "Raising quality Q expands the safe region (you can tolerate larger g)."
+  - "Worked example: η=0.5, Q=0.6 ⇒ ηQ=0.3; any g>0.3 increases overload with A."
+what_this_adds: >
+  A falsifiable inequality linking adoption, generation boost, and verification quality —
+  measurable on real teams.
+symbols:
+  - symbol: A
+    name: Effective adoption
+    plain: Share of work where AI is used effectively (0 = none, 1 = everywhere it fits).
+  - symbol: G₀
+    name: Baseline generation
+    plain: Generation rate with no AI help — your team's "before AI" throughput of new work.
+  - symbol: V₀
+    name: Baseline validation
+    plain: Validation rate with no AI help — how fast you could already review and ship.
+  - symbol: g
+    name: Generation boost
+    plain: How strongly adoption multiplies generation. Larger g means AI creates much more work.
+  - symbol: η
+    name: Validation boost
+    plain: How strongly adoption multiplies validation capacity (reviews, tests, checks).
+  - symbol: Q
+    name: Quality / safety
+    plain: How reliable and safe the AI-assisted work is (0 = untrustworthy, 1 = consistently solid).
+  - symbol: ηQ
+    name: Quality-weighted validation boost
+    plain: η times Q — the effective verification gain after accounting for quality.
+  - symbol: G
+    name: Generation rate
+    plain: Current generation including AI — G₀(1 + g A). (Same idea as in the bottleneck lesson.)
+  - symbol: V
+    name: Validation rate
+    plain: Current validation including AI — V₀(1 + η Q A).
+  - symbol: R_dev
+    name: Overload ratio G/V
+    plain: Still generation over validation; we watch how it changes as A rises.
+parameters:
+  - key: G0
+    label: Baseline generation
+    symbol: G₀
+    description: Generation rate before AI — starting amount of new work per time.
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: V0
+    label: Baseline validation
+    symbol: V₀
+    description: Validation rate before AI — starting review/merge capacity per time.
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: g
+    label: Generation boost
+    symbol: g
+    description: How much each unit of adoption increases generation (the “AI speeds writing” knob).
+    type: float
+    default: 0.8
+    min: 0.0
+    max: 2.0
+    step: 0.05
+  - key: eta
+    label: Validation boost
+    symbol: η
+    description: How much each unit of adoption increases validation capacity (the “AI speeds review” knob).
+    type: float
+    default: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.05
+  - key: Q
+    label: Quality / safety
+    symbol: Q
+    description: Reliability of AI-assisted output from 0 (unsafe) to 1 (consistently trustworthy).
+    type: float
+    default: 0.6
+    min: 0.0
+    max: 1.0
+    step: 0.05
+  - key: A
+    label: Adoption
+    symbol: A
+    description: Fraction of appropriate tasks where AI is used effectively (0–1).
+    type: float
+    default: 0.5
+    min: 0.0
+    max: 1.0
+    step: 0.05
+endpoint: /api/v1/models/adoption_overload/simulate
+chart: adoption_overload

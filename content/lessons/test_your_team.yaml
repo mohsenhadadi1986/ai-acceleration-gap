@@ -1,0 +1,49 @@
+id: test_your_team
+title: "Test it on your team"
+section: "How to test"
+order: 5
+intuition: >
+  Approximate G by pull requests opened per week and V by PRs merged per week.
+  Important caveat: merged/week is throughput, not unused review capacity — long-run
+  merges cannot exceed opens, so V ≤ G on average even when reviewers are idle.
+  Define backlog W as open PRs awaiting review (prefer an open_backlog column; else
+  cumulative opened−merged). Use median open→merge hours as a capacity-strain /
+  latency proxy. Optionally estimate g and ηQ by comparing before/after windows.
+  Load the committed fastapi/fastapi CSV snapshot for an offline worked example —
+  descriptive only, no causal AI claims.
+equation: "G\\approx\\#\\text{PRs opened}/\\text{week},\\quad V\\approx\\#\\text{merged}/\\text{week},\\quad W=\\text{open PRs awaiting review}"
+notice:
+  - "Merged throughput ≠ review capacity; do not read V as 'how many reviewers we have'."
+  - "Prefer W = open PRs awaiting review; cumulative (G−V) drifts if history is truncated."
+  - "Median merge latency is a strain proxy; rising latency with rising R_dev is a warning sign, not proof."
+  - "ĝ / ηQ̂ from before/after windows need an adoption share ΔA — unknown for most public repos."
+  - "The fastapi snapshot is descriptive telemetry only — no claim that AI caused the backlog."
+what_this_adds: >
+  An empirical path from the classroom model to public repository telemetry, with
+  measurement caveats and an optional g/ηQ estimator.
+symbols:
+  - symbol: G
+    name: Generation rate
+    plain: Count of pull requests opened per week — a same-unit proxy for generation.
+  - symbol: V
+    name: Validation throughput
+    plain: Count of pull requests merged per week. This is throughput, not spare review capacity.
+  - symbol: W
+    name: Review backlog
+    plain: Open PRs awaiting review (preferred). Cumulative opened−merged is a fallback proxy.
+  - symbol: R_dev
+    name: Overload ratio
+    plain: G/V from the repo telemetry. Above 1 means you open faster than you merge.
+  - symbol: latency
+    name: Merge latency
+    plain: Median hours from PR open to merge — a capacity-strain proxy when review is slow.
+  - symbol: ĝ
+    name: Estimated generation boost
+    plain: "From before/after windows — (G_after/G_before − 1)/ΔA. Needs an adoption estimate."
+  - symbol: ηQ̂
+    name: Estimated quality-weighted validation boost
+    plain: "From before/after quality-adjusted throughput — (Vq_after/Vq_before − 1)/ΔA."
+parameters: []
+endpoint: /api/v1/github/pr-metrics
+chart: test_your_team
+special: github_or_csv

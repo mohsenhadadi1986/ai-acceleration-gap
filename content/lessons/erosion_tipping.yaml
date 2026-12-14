@@ -1,0 +1,109 @@
+id: erosion_tipping
+title: "Stress erodes validation — tipping threshold B_c"
+section: "Tipping point"
+order: 3
+intuition: >
+  Unresolved review stress can weaken validation capacity. With generation G held
+  fixed on the tipping timescale, V = V₀/(1+κB) so the overload ratio becomes
+  R_dev = R_dev0(1+κB) where R_dev0 = G/V₀ < 1. Under clear conditions there is a
+  critical stress B_c: start below it and stress recovers; start above and it runs away.
+  This continues the software-team story — not the civilizational R = T/C analogy.
+equation: "V=\\frac{V_0}{1+\\kappa B},\\; R_{\\mathrm{dev}}=R_{\\mathrm{dev0}}(1+\\kappa B),\\quad B_c=\\frac{a(1-R_{\\mathrm{dev0}})}{a\\kappa R_{\\mathrm{dev0}}-b}"
+notice:
+  - "Compare B₀ to B_c: just below recovers, just above runs away."
+  - "Need a·κ·R_dev0 > b; otherwise there is no finite runaway threshold in this derivation."
+  - "R_dev0 = G/V₀ is the baseline team overload — not civilizational R₀ = T/C₀."
+what_this_adds: >
+  An analytic tipping threshold on the same R_dev chain as the bottleneck lesson,
+  with a clear recover-vs-runaway experiment.
+symbols:
+  - symbol: B
+    name: Accumulated stress
+    plain: Unresolved review debt, incidents, and delayed decisions that pile up on the team.
+  - symbol: B₀
+    name: Initial stress
+    plain: How much stress you start with. Compare it to the critical level B_c.
+  - symbol: V₀
+    name: Baseline validation capacity
+    plain: Review/merge capacity when stress is zero — before erosion.
+  - symbol: V
+    name: Eroded validation
+    plain: Capacity after stress — V₀/(1+κB). Falls as B rises.
+  - symbol: G
+    name: Generation rate
+    plain: Held fixed on the tipping timescale so overload rises only through eroded V.
+  - symbol: R_dev0
+    name: Baseline overload ratio
+    plain: G/V₀ before erosion. Keep it below 1 so you start with headroom.
+  - symbol: R_dev
+    name: Current overload ratio
+    plain: G/V after erosion — equals R_dev0(1+κB).
+  - symbol: κ
+    name: Erosion strength
+    plain: How strongly each unit of stress reduces validation capacity.
+  - symbol: a
+    name: Accumulation strength
+    plain: How fast overload converts into new stress when R_dev > 1.
+  - symbol: b
+    name: Recovery rate
+    plain: How fast the team clears stress when it can recover.
+  - symbol: B_c
+    name: Critical stress threshold
+    plain: Tip value. Start below B_c → recover; above → runaway (when a κ R_dev0 > b).
+parameters:
+  - key: R_dev0
+    label: Baseline overload R_dev0
+    symbol: R_dev0
+    description: Starting G/V₀ before stress bites. Keep below 1 so there is headroom.
+    type: float
+    default: 0.85
+    min: 0.5
+    max: 0.98
+    step: 0.01
+  - key: B0
+    label: Initial stress
+    symbol: B₀
+    description: Starting unresolved stress. Try values just below and just above B_c.
+    type: float
+    default: 1.0
+    min: 0.0
+    max: 8.0
+    step: 0.1
+  - key: a
+    label: Accumulation strength
+    symbol: a
+    description: How quickly overload creates new stress.
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: b
+    label: Recovery rate
+    symbol: b
+    description: How quickly stress is cleared when the system can recover.
+    type: float
+    default: 0.35
+    min: 0.05
+    max: 1.5
+    step: 0.05
+  - key: kappa
+    label: Erosion strength
+    symbol: κ
+    description: How strongly stress reduces validation capacity (the feedback that can create a tip).
+    type: float
+    default: 0.55
+    min: 0.1
+    max: 1.5
+    step: 0.05
+  - key: t_max
+    label: Time horizon
+    symbol: t_max
+    description: How long to run the recover-vs-runaway simulation.
+    type: float
+    default: 30.0
+    min: 5.0
+    max: 80.0
+    step: 1.0
+endpoint: /api/v1/models/erosion_tipping/simulate
+chart: erosion_tipping

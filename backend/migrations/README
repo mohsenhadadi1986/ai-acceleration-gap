@@ -1,0 +1,5 @@
+Alembic migrations for the educational API.
+
+- Config: `backend/alembic.ini` + `env.py` (reads `DATABASE_URL` from settings)
+- Initial revision: `versions/20260314_0001_create_scenarios.py`
+- Docker entrypoint runs `alembic upgrade head` before uvicorn
