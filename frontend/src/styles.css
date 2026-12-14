@@ -1,0 +1,252 @@
+:root {
+  --bg: #edf1ef;
+  --bg-deep: #dfe7e2;
+  --ink: #182028;
+  --muted: #4d5b66;
+  --panel: rgba(250, 252, 250, 0.92);
+  --line: #b7c4bc;
+  --accent: #0b6e4f;
+  --accent-2: #1b4f72;
+  --warn: #b3541e;
+  --stress: #8b1e3f;
+  --serif: "Source Serif 4", "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --shadow: 0 18px 40px rgba(24, 32, 40, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 900px 500px at 10% -10%, rgba(11, 110, 79, 0.16), transparent 60%),
+    radial-gradient(ellipse 800px 480px at 100% 0%, rgba(27, 79, 114, 0.14), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.5rem 0 4rem;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(135deg, rgba(11, 110, 79, 0.12), transparent 45%),
+    linear-gradient(180deg, #f7faf8, #e7eee9);
+  padding: 2.4rem 2rem 2rem;
+  margin-bottom: 1.5rem;
+  animation: rise 0.7s ease-out both;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -40% 40%;
+  height: 220px;
+  background: radial-gradient(circle, rgba(179, 84, 30, 0.18), transparent 65%);
+  pointer-events: none;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.05;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-lead {
+  max-width: 42rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin: 0 0 1.1rem;
+}
+
+.equation {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.disclaimer {
+  max-width: 48rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  border-left: 3px solid var(--warn);
+  padding-left: 0.85rem;
+  margin: 0;
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.2rem 0 1.8rem;
+}
+
+.toc a {
+  color: var(--accent-2);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.toc a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.model-section {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(280px, 1.2fr);
+  gap: 1.2rem;
+  margin-bottom: 1.4rem;
+  padding: 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  animation: rise 0.6s ease-out both;
+}
+
+.model-section:nth-child(odd) {
+  animation-delay: 0.05s;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  color: var(--accent);
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.section-copy h2 {
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  margin: 0 0 0.55rem;
+  line-height: 1.2;
+}
+
+.summary {
+  color: var(--muted);
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.controls {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.slider-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+}
+
+.slider-label strong {
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.section-chart {
+  min-height: 280px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(237, 241, 239, 0.5));
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.4rem 0.3rem;
+}
+
+.chart-note,
+.status {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0.35rem 0.6rem 0.2rem;
+}
+
+.status.error {
+  color: var(--stress);
+}
+
+.metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.metric {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.84rem;
+}
+
+.metric strong {
+  color: var(--accent);
+}
+
+.footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .model-section {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 1.6rem 1.2rem;
+  }
+}
