@@ -12,6 +12,19 @@ notice:
   - "Review lag and reopen rates are natural next metrics."
 what_this_adds: >
   An empirical path from the classroom model to public repository telemetry.
+symbols:
+  - symbol: G
+    name: Generation rate
+    plain: Here, count of pull requests opened per week — a same-unit proxy for generation.
+  - symbol: V
+    name: Validation rate
+    plain: Here, count of pull requests merged per week — a same-unit proxy for validation.
+  - symbol: W
+    name: Backlog
+    plain: Cumulative gap between opened and merged PRs over time — unvalidated work piling up.
+  - symbol: R_dev
+    name: Overload ratio
+    plain: G/V from the repo telemetry. Above 1 means you open faster than you merge.
 parameters: []
 endpoint: /api/v1/github/pr-metrics
 chart: test_your_team

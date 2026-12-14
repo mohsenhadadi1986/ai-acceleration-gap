@@ -15,11 +15,42 @@ notice:
   - "Indicators are suggestive, not universal alarms."
 what_this_adds: >
   Links Section-style early-warning indicators to a smooth dynamical mechanism.
+symbols:
+  - symbol: softplus_ε
+    name: Softplus (smooth hinge)
+    plain: A smooth stand-in for max(0, x). It turns on gradually instead of with a sharp corner.
+  - symbol: ε
+    name: Softplus smoothness
+    plain: How sharp the hinge is. Smaller ε ≈ the hard max(0, ·) kink; larger ε is a gentler bend.
+  - symbol: dB
+    name: Stress increment
+    plain: The tiny change in accumulated stress over a short time step in the noisy simulation.
+  - symbol: f(B)
+    name: Drift (deterministic part)
+    plain: The average push on stress from the smooth tipping model — before noise is added.
+  - symbol: σ
+    name: Noise strength
+    plain: How large the random shocks are. Zero σ means a quiet, deterministic path.
+  - symbol: dW
+    name: Wiener increment
+    plain: A tiny random kick from Brownian motion — the mathematical model of noise.
+  - symbol: R₀
+    name: Baseline ratio
+    plain: Control parameter (pressure÷capacity before erosion). Raising it moves you toward the fold.
+  - symbol: a
+    name: Accumulation strength
+    plain: How quickly overload creates new stress (same role as in the erosion lesson).
+  - symbol: b
+    name: Recovery rate
+    plain: How quickly stress clears when recovering (same role as before).
+  - symbol: κ
+    name: Erosion strength
+    plain: How strongly stress reduces capacity (same role as before).
 parameters:
   - key: R0
     label: Baseline ratio
     symbol: R₀
-    description: Control parameter for the smooth fold
+    description: Control parameter for the smooth fold — raise it to approach the tipping threshold.
     type: float
     default: 0.9
     min: 0.7
@@ -28,7 +59,7 @@ parameters:
   - key: eps
     label: Softplus smoothness
     symbol: ε
-    description: Smaller ε → closer to a sharp max(0,·)
+    description: Softplus hinge width. Smaller ε → closer to a sharp max(0, ·) kink.
     type: float
     default: 0.15
     min: 0.05
@@ -37,7 +68,7 @@ parameters:
   - key: sigma
     label: Noise strength
     symbol: σ
-    description: Diffusion for Euler–Maruyama
+    description: Size of random shocks on stress (Euler–Maruyama diffusion). Try low vs high to see EWS clarity.
     type: float
     default: 0.08
     min: 0.0
@@ -46,7 +77,7 @@ parameters:
   - key: a
     label: Accumulation
     symbol: a
-    description: Overload stress gain
+    description: How quickly overload creates new stress (same meaning as in erosion tipping).
     type: float
     default: 1.0
     min: 0.2
@@ -55,7 +86,7 @@ parameters:
   - key: b
     label: Recovery
     symbol: b
-    description: Recovery rate
+    description: How quickly stress clears when the system recovers (same meaning as before).
     type: float
     default: 0.45
     min: 0.1
@@ -64,7 +95,7 @@ parameters:
   - key: kappa
     label: Erosion
     symbol: κ
-    description: Stress→capacity coupling
+    description: How strongly stress reduces capacity (same meaning as before).
     type: float
     default: 0.55
     min: 0.1
@@ -73,7 +104,7 @@ parameters:
   - key: t_max
     label: Time horizon
     symbol: t_max
-    description: Length of noisy ramp simulation
+    description: Length of the noisy ramp used for early-warning statistics.
     type: float
     default: 80.0
     min: 20.0

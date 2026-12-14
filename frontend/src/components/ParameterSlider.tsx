@@ -8,12 +8,20 @@ interface Props {
 
 /** One labeled range input driven by the shared parameter registry. */
 export function ParameterSlider({ spec, value, onChange }: Props) {
+  const isFirst = spec.first_appearance !== false
   return (
-    <label className="parameter-slider">
+    <label
+      className={
+        isFirst ? 'parameter-slider parameter-slider--first' : 'parameter-slider'
+      }
+    >
       <div className="parameter-slider__header">
         <span className="parameter-slider__label">
           {spec.label}{' '}
           <span className="parameter-slider__symbol">({spec.symbol})</span>
+          {isFirst ? (
+            <span className="parameter-slider__new">New</span>
+          ) : null}
         </span>
         <span className="parameter-slider__value">
           {formatValue(value, spec.step)}
@@ -29,7 +37,9 @@ export function ParameterSlider({ spec, value, onChange }: Props) {
         aria-label={spec.label}
         onChange={(e) => onChange(spec.key, Number(e.target.value))}
       />
-      <p className="parameter-slider__hint">{spec.description}</p>
+      <p className="parameter-slider__hint">
+        {isFirst ? spec.description : `Reminder: ${spec.description}`}
+      </p>
     </label>
   )
 }

@@ -7,6 +7,7 @@ import { ExplanationCard } from './ExplanationCard'
 import { ModelChart } from './ModelChart'
 import { ParameterPanel } from './ParameterPanel'
 import { ScenarioPanel } from './ScenarioPanel'
+import { SymbolGlossary } from './SymbolGlossary'
 import { TeamMetricsPanel } from './TeamMetricsPanel'
 
 interface Props {
@@ -60,9 +61,11 @@ export function LessonSection({ model }: Props) {
         </ExplanationCard>
       ) : null}
 
+      <SymbolGlossary symbols={model.symbols} />
+
       <EquationBlock
         latex={model.equation}
-        caption="Symbols are defined in the parameter panel (or lesson text)."
+        caption="Every symbol above is defined in plain language before it appears in the equation."
       />
 
       <div className="lesson-grid">

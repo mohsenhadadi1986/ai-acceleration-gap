@@ -2,6 +2,14 @@
 
 export type ParamType = 'float' | 'int'
 
+export interface SymbolSpec {
+  symbol: string
+  name: string
+  plain: string
+  /** True the first time this symbol appears in curriculum order. */
+  first_appearance?: boolean
+}
+
 export interface ParamSpec {
   key: string
   label: string
@@ -13,6 +21,8 @@ export interface ParamSpec {
   max: number
   step: number
   unit?: string
+  /** True the first time this parameter/symbol appears for the audience. */
+  first_appearance?: boolean
 }
 
 export interface ModelSpec {
@@ -22,6 +32,7 @@ export interface ModelSpec {
   intuition: string
   equation: string
   notice: string[]
+  symbols?: SymbolSpec[]
   parameters: ParamSpec[]
   endpoint: string
   chart?: string
@@ -32,6 +43,7 @@ export interface ModelSpec {
 export interface RegistryPayload {
   version: string
   disclaimer: string
+  headline_symbols?: SymbolSpec[]
   models: ModelSpec[]
 }
 

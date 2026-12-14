@@ -33,7 +33,11 @@ export default function App() {
           <Route
             path="/"
             element={
-              <HomePage models={registry.models} disclaimer={registry.disclaimer} />
+              <HomePage
+                models={registry.models}
+                disclaimer={registry.disclaimer}
+                headlineSymbols={registry.headline_symbols}
+              />
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

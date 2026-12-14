@@ -16,11 +16,36 @@ notice:
   - "Myth: 'Landauer explains data-centre TWh.' Fact: real loads dwarf the theoretical bit-erasure floor."
 what_this_adds: >
   Prevents category errors while preserving useful physical literacy.
+symbols:
+  - symbol: S
+    name: Thermodynamic entropy
+    plain: A physics measure of how many microscopic arrangements match the same macrostate — not a social “disorder” score.
+  - symbol: k_B
+    name: Boltzmann constant
+    plain: The constant that converts microscopic log-counts into entropy units in thermodynamics.
+  - symbol: Ω
+    name: Number of microstates
+    plain: How many microscopic configurations are consistent with the observed macrostate.
+  - symbol: H
+    name: Shannon entropy
+    plain: Uncertainty of a probability distribution (in bits if log₂). It is not “how much text exists.”
+  - symbol: p_i
+    name: Outcome probability
+    plain: Probability of outcome i in the distribution whose uncertainty H measures.
+  - symbol: E_min
+    name: Landauer minimum energy
+    plain: Theoretical lower bound on energy to erase one bit — far below real data-centre electricity use.
+  - symbol: T
+    name: Temperature
+    plain: Absolute temperature in the Landauer bound (physics T), not the civilizational technology index.
+  - symbol: p
+    name: P(correct)
+    plain: In the toy panel, the probability an AI answer is judged correct — used only for a Shannon demo.
 parameters:
   - key: p
     label: P(correct)
     symbol: p
-    description: Probability an AI answer is judged correct
+    description: Probability an AI answer is judged correct — drives the toy Shannon-entropy demo only.
     type: float
     default: 0.7
     min: 0.0

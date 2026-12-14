@@ -13,11 +13,36 @@ notice:
   - "Prefer same-unit team metrics when you need empirics."
 what_this_adds: >
   Keeps the original hypothesis as a conceptual bridge, demoted from the operational core.
+symbols:
+  - symbol: T
+    name: Technological pressure
+    plain: A qualitative stand-in for how fast capability/pressure grows — not a uniquely measurable stock.
+  - symbol: C
+    name: Adaptive capacity
+    plain: A qualitative stand-in for how fast society can absorb change — also not uniquely measurable.
+  - symbol: R
+    name: Capability–capacity ratio
+    plain: T divided by C. Useful as a story of imbalance; not an empirical observable like G/V.
+  - symbol: T₀
+    name: Initial pressure
+    plain: Starting value of the technology/pressure index in the analogy simulation.
+  - symbol: C₀
+    name: Initial capacity
+    plain: Starting value of the adaptation-capacity index in the analogy simulation.
+  - symbol: α
+    name: Tech growth rate
+    plain: Exponential growth rate of pressure T. Larger α means capability races ahead faster.
+  - symbol: β
+    name: Capacity growth rate
+    plain: Exponential growth rate of capacity C. If α > β, the gap R grows over time.
+  - symbol: t_c
+    name: Crossing time
+    plain: Illustrative time when T catches C (R=1) under constant growth rates — a teaching number, not a forecast.
 parameters:
   - key: T0
     label: Initial pressure
     symbol: T₀
-    description: Starting technological pressure index
+    description: Starting technological-pressure index for the analogy (arbitrary units).
     type: float
     default: 1.0
     min: 0.1
@@ -26,7 +51,7 @@ parameters:
   - key: C0
     label: Initial capacity
     symbol: C₀
-    description: Starting adaptation capacity index
+    description: Starting adaptation-capacity index (same arbitrary units as T₀).
     type: float
     default: 2.0
     min: 0.1
@@ -35,7 +60,7 @@ parameters:
   - key: alpha
     label: Tech growth rate
     symbol: α
-    description: Growth rate of pressure
+    description: How fast pressure grows each year in the analogy (1/yr).
     type: float
     default: 0.3
     min: 0.01
@@ -45,7 +70,7 @@ parameters:
   - key: beta
     label: Capacity growth rate
     symbol: β
-    description: Growth rate of capacity
+    description: How fast adaptive capacity grows each year in the analogy (1/yr).
     type: float
     default: 0.1
     min: 0.0
@@ -55,7 +80,7 @@ parameters:
   - key: t_max
     label: Time horizon
     symbol: t_max
-    description: Simulation horizon
+    description: How many years the analogy chart runs.
     type: float
     default: 10.0
     min: 1.0

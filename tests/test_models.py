@@ -88,6 +88,28 @@ def test_registry_from_content() -> None:
     assert "test_your_team" in ids
 
 
+def test_symbols_explained_on_first_appearance() -> None:
+    payload = registry_payload()
+    assert payload["headline_symbols"]
+    assert all(s.get("plain") for s in payload["headline_symbols"])
+
+    team = next(m for m in payload["models"] if m["id"] == "team_bottleneck")
+    assert team["symbols"]
+    assert all(s.get("first_appearance") for s in team["symbols"])
+    assert all(s.get("plain") for s in team["symbols"])
+
+    adoption = next(m for m in payload["models"] if m["id"] == "adoption_overload")
+    by_sym = {s["symbol"]: s for s in adoption["symbols"]}
+    assert by_sym["g"]["first_appearance"] is True
+    assert by_sym["G"]["first_appearance"] is False  # introduced in team_bottleneck
+    assert by_sym["g"]["plain"]
+
+    # Parameters first seen in a later lesson stay readable via description.
+    g_param = next(p for p in adoption["parameters"] if p["key"] == "g")
+    assert g_param["first_appearance"] is True
+    assert g_param["description"]
+
+
 def test_runners_smoke() -> None:
     for model_id in (
         "team_bottleneck",

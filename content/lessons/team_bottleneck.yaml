@@ -14,11 +14,27 @@ notice:
 what_this_adds: >
   A same-unit operational core that students and teams can measure from PR and
   deployment data, before any civilizational analogy.
+symbols:
+  - symbol: G
+    name: Generation rate
+    plain: How much new work the team (or AI) produces per unit time — e.g. PRs opened per week.
+  - symbol: V
+    name: Validation rate
+    plain: How much work is reviewed, tested, and accepted per unit time — e.g. PRs merged per week.
+  - symbol: R_dev
+    name: Developer overload ratio
+    plain: G divided by V. Above 1 means you generate faster than you can safely validate.
+  - symbol: W
+    name: Backlog
+    plain: Accumulated unvalidated work. It rises when G exceeds V and falls when V catches up.
+  - symbol: t
+    name: Time
+    plain: The clock for the simulation (days, weeks — whatever matches your G and V units).
 parameters:
   - key: G
     label: Generation rate
     symbol: G
-    description: Work generated per time (PRs opened, tickets created, …)
+    description: How fast new work is produced (same units as V), e.g. PRs opened per week.
     type: float
     default: 1.4
     min: 0.1
@@ -27,7 +43,7 @@ parameters:
   - key: V
     label: Validation rate
     symbol: V
-    description: Work validated per time (PRs merged, deploys, …)
+    description: How fast work is reviewed and accepted (same units as G), e.g. PRs merged per week.
     type: float
     default: 1.0
     min: 0.1
@@ -36,7 +52,7 @@ parameters:
   - key: W0
     label: Initial backlog
     symbol: W₀
-    description: Starting unvalidated work
+    description: How much unvalidated work you already have at the start of the simulation.
     type: float
     default: 0.0
     min: 0.0
@@ -45,7 +61,7 @@ parameters:
   - key: t_max
     label: Time horizon
     symbol: t_max
-    description: How far to simulate
+    description: How far into the future the chart runs (in the same time unit as G and V).
     type: float
     default: 12.0
     min: 1.0

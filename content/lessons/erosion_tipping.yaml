@@ -3,22 +3,52 @@ title: "Stress erodes capacity — the tipping threshold B_c"
 section: "Tipping point"
 order: 3
 intuition: >
-  Suppose unresolved stress B weakens capacity: C = C₀/(1+κB). With baseline
-  ratio R₀ = T/C₀ < 1, a derived critical stress exists when a κ R₀ > b:
-  B_c = a(1−R₀)/(a κ R₀ − b). Set initial stress below B_c and the system recovers;
-  set it above and stress runs away. This is a genuine threshold derived from the model —
-  not an arbitrary R=1 line.
+  Unresolved stress can weaken the capacity to cope. When capacity falls, the same
+  pressure looks worse, which can create more stress — a feedback loop. Under clear
+  conditions the model has a critical stress level B_c: below it you recover, above
+  it stress runs away.
 equation: "C=\\frac{C_0}{1+\\kappa B},\\; R=R_0(1+\\kappa B),\\quad B_c=\\frac{a(1-R_0)}{a\\kappa R_0-b}"
 notice:
   - "Compare B₀ to B_c: just below recovers, just above runs away."
   - "Need a·κ·R₀ > b; otherwise there is no finite runaway threshold in this derivation."
 what_this_adds: >
   An analytic tipping threshold with a clear recover-vs-runaway experiment.
+symbols:
+  - symbol: B
+    name: Accumulated stress
+    plain: Unresolved problems that pile up — review debt, incidents, skill gaps, delayed decisions.
+  - symbol: B₀
+    name: Initial stress
+    plain: How much stress you start with. Compare it to the critical level B_c.
+  - symbol: C₀
+    name: Baseline capacity
+    plain: Coping / adaptation capacity when stress is zero.
+  - symbol: C
+    name: Current capacity
+    plain: Capacity after stress erosion — C₀ / (1 + κ B). Falls as B rises.
+  - symbol: κ
+    name: Erosion strength
+    plain: How strongly each unit of stress reduces capacity. Larger κ means stress hurts more.
+  - symbol: R₀
+    name: Baseline pressure/capacity ratio
+    plain: Pressure over baseline capacity before erosion. Keep it below 1 so you start with headroom.
+  - symbol: R
+    name: Current ratio
+    plain: Effective overload ratio after erosion — R₀(1 + κ B).
+  - symbol: a
+    name: Accumulation strength
+    plain: How fast overload converts into new stress when R > 1.
+  - symbol: b
+    name: Recovery rate
+    plain: How fast the system clears stress when it can recover.
+  - symbol: B_c
+    name: Critical stress threshold
+    plain: The tipping value. Start below B_c → recover; start above → runaway (when a κ R₀ > b).
 parameters:
   - key: R0
     label: Baseline ratio
     symbol: R₀
-    description: T/C₀ before stress erosion (keep < 1)
+    description: Starting pressure÷capacity before stress bites. Keep below 1 so there is headroom.
     type: float
     default: 0.85
     min: 0.5
@@ -27,7 +57,7 @@ parameters:
   - key: B0
     label: Initial stress
     symbol: B₀
-    description: Starting unresolved stress (compare to B_c)
+    description: Starting unresolved stress. Try values just below and just above B_c.
     type: float
     default: 1.0
     min: 0.0
@@ -36,7 +66,7 @@ parameters:
   - key: a
     label: Accumulation strength
     symbol: a
-    description: How fast overload creates stress
+    description: How quickly overload creates new stress.
     type: float
     default: 1.0
     min: 0.2
@@ -45,7 +75,7 @@ parameters:
   - key: b
     label: Recovery rate
     symbol: b
-    description: Linear recovery when not overloaded
+    description: How quickly stress is cleared when the system can recover.
     type: float
     default: 0.35
     min: 0.05
@@ -54,7 +84,7 @@ parameters:
   - key: kappa
     label: Erosion strength
     symbol: κ
-    description: How strongly stress reduces capacity
+    description: How strongly stress reduces capacity (the feedback that can create a tip).
     type: float
     default: 0.55
     min: 0.1
@@ -63,7 +93,7 @@ parameters:
   - key: t_max
     label: Time horizon
     symbol: t_max
-    description: Simulation length
+    description: How long to run the recover-vs-runaway simulation.
     type: float
     default: 30.0
     min: 5.0

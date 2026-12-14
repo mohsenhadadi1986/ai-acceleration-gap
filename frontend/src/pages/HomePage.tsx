@@ -1,14 +1,16 @@
-import type { ModelSpec } from '../types/api'
+import type { ModelSpec, SymbolSpec } from '../types/api'
 import { LessonSection } from '../components/LessonSection'
 import { ExplanationCard } from '../components/ExplanationCard'
 import { EquationBlock } from '../components/EquationBlock'
+import { SymbolGlossary } from '../components/SymbolGlossary'
 
 interface Props {
   models: ModelSpec[]
   disclaimer: string
+  headlineSymbols?: SymbolSpec[]
 }
 
-export function HomePage({ models, disclaimer }: Props) {
+export function HomePage({ models, disclaimer, headlineSymbols }: Props) {
   return (
     <>
       <section className="hero">
@@ -32,6 +34,12 @@ export function HomePage({ models, disclaimer }: Props) {
         as a closing analogy; the operational core is <strong>G</strong>, <strong>V</strong>,
         and backlog <strong>W</strong> in the same units.
       </ExplanationCard>
+
+      <SymbolGlossary
+        symbols={headlineSymbols}
+        title="Before the headline equation"
+        firstOnly={false}
+      />
 
       <EquationBlock
         latex={String.raw`\frac{d}{dA}\Bigl(\frac{G}{V}\Bigr)>0 \iff g>\eta Q`}
