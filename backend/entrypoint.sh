@@ -35,11 +35,16 @@ for host in (parsed.hostname, "db", "host.docker.internal"):
         candidates.append(host)
 
 chosen = None
+chosen_port = port
 for host in candidates:
+    # Compose service DNS always listens on 5432 inside the network;
+    # only the URL host may use a published host-mapped port.
+    try_port = 5432 if host == "db" and host != parsed.hostname else port
     deadline = time.time() + 45
     while time.time() < deadline:
-        if reachable(host, port):
+        if reachable(host, try_port):
             chosen = host
+            chosen_port = try_port
             break
         time.sleep(1)
     if chosen:
@@ -55,7 +60,7 @@ if parsed.username:
     if parsed.password:
         userinfo += f":{parsed.password}"
     userinfo += "@"
-new_netloc = f"{userinfo}{chosen}:{port}"
+new_netloc = f"{userinfo}{chosen}:{chosen_port}"
 # Preserve original driver prefix
 prefix = "postgresql+psycopg2://"
 if url.startswith("postgresql+psycopg://"):

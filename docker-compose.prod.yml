@@ -1,36 +1,99 @@
-# Production overlay for deployment under ai-eos.it (subpath or subdomain).
-# Usage on the VPS:
-#   cp .env.example .env   # then edit secrets + VITE_BASE_PATH / DOMAIN
-#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+# Self-contained production stack for https://ai-eos.it/research/ai-acceleration-gap/
 #
-# Typical layout:
-#   https://ai-eos.it/acceleration-gap/          → nginx (frontend)
-#   https://ai-eos.it/acceleration-gap/api/...   → proxied to FastAPI
-# See DEPLOYMENT.md for HTTPS / reverse-proxy details.
+# Edge contract (mohsenhadadi1986/deployment):
+#   edge-nginx on external docker network `edge` STRIPS the prefix
+#   /research/ai-acceleration-gap/ and proxies to gap-frontend:80.
+#   The frontend container therefore sees `/` and `/api/...`.
+#
+# Usage on the VPS:
+#   cd /opt/apps/ai-acceleration-gap
+#   cp .env.example .env   # set POSTGRES_PASSWORD (required)
+#   docker network create edge   # once, if missing
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# No host ports are published — only gap-frontend joins `edge`.
+
+# Project name keeps local `docker compose up` (project acceleration-gap) separate
+# from this production stack when both are tested on one machine.
+name: gap
 
 services:
   db:
-    ports: []  # do not expose Postgres publicly in production
+    image: postgres:16-alpine
+    container_name: gap-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-acceleration_gap}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Intentionally no ports: — private network only (VPS already has other Postgres)
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-gap} -d ${POSTGRES_DB:-acceleration_gap}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     restart: unless-stopped
+    # Private default network only (no host ports)
 
   backend:
-    restart: unless-stopped
+    container_name: gap-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
-      # Internal Compose DNS — Postgres is not published in production
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:-gap}@db:5432/${POSTGRES_DB:-acceleration_gap}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-acceleration_gap}
       ENVIRONMENT: production
       CORS_ORIGINS: ${CORS_ORIGINS:-https://ai-eos.it,https://www.ai-eos.it}
-      ROOT_PATH: ${ROOT_PATH:-/acceleration-gap}
+      ROOT_PATH: ${ROOT_PATH:-/research/ai-acceleration-gap}
       LOG_LEVEL: ${LOG_LEVEL:-WARNING}
-    ports: []  # traffic comes through nginx only
+      ALLOW_SCENARIO_WRITES: ${ALLOW_SCENARIO_WRITES:-false}
+      READ_ONLY: ${READ_ONLY:-true}
+      ALLOW_GITHUB_LIVE_FETCH: ${ALLOW_GITHUB_LIVE_FETCH:-true}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_RATE_LIMIT_PER_MINUTE: ${GITHUB_RATE_LIMIT_PER_MINUTE:-10}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    restart: unless-stopped
+    # Private default network only (no host ports)
 
   frontend:
-    restart: unless-stopped
+    container_name: gap-frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/acceleration-gap/api/v1}
-        VITE_BASE_PATH: ${VITE_BASE_PATH:-/acceleration-gap/}
-    ports:
-      - "${FRONTEND_PORT:-8080}:80"
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/research/ai-acceleration-gap/api/v1}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/research/ai-acceleration-gap/}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # Default compose network (to reach backend) + external edge for edge-nginx
+    networks:
+      - default
+      - edge
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  pgdata:

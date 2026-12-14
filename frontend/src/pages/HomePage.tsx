@@ -3,6 +3,7 @@ import { LessonSection } from '../components/LessonSection'
 import { ExplanationCard } from '../components/ExplanationCard'
 import { EquationBlock } from '../components/EquationBlock'
 import { SymbolGlossary } from '../components/SymbolGlossary'
+import { paperPdfHref } from '../config'
 
 interface Props {
   models: ModelSpec[]
@@ -23,6 +24,11 @@ export function HomePage({ models, disclaimer, headlineSymbols }: Props) {
             Start with pull-request generation vs validation, learn when AI worsens
             overload (<em>g &gt; ηQ</em>), explore a derived stress threshold on{' '}
             <em>R_dev</em>, then test the ideas on a public repository.
+          </p>
+          <p className="hero-cta">
+            <a className="cta-link" href={paperPdfHref()}>
+              Download PDF
+            </a>
           </p>
         </div>
         <div className="hero-visual" aria-hidden="true" />

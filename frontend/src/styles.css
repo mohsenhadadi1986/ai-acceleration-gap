@@ -178,6 +178,18 @@ code {
   line-height: 1.25;
 }
 
+.hero-cta {
+  margin: 1rem 0 0;
+}
+
+.cta-link {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .lede {
   max-width: 38ch;
   color: var(--muted);
