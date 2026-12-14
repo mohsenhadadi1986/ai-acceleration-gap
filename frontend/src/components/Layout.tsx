@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import type { ModelSpec } from '../types/api'
 
@@ -18,35 +19,75 @@ function navLabel(title: string): string {
   return short[title] ?? title.slice(0, 18)
 }
 
+/** Site chrome: sticky top header + main outlet + footer. */
 export function Layout({ models }: Props) {
   const sections = [...new Set(models.map((m) => m.section))]
+  const [navOpen, setNavOpen] = useState(false)
+
+  // Close the mobile drawer after in-page navigation / resize to desktop
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth > 860) setNavOpen(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  function closeNav() {
+    setNavOpen(false)
+  }
 
   return (
     <div className="app-shell">
       <header className="site-header">
-        <div className="brand-block">
-          <p className="brand">AI Acceleration Gap</p>
-          <p className="tagline">Educational explorer · intuition before math</p>
+        <div className="site-header__inner">
+          <div className="brand-block">
+            <Link to="/" className="brand" onClick={closeNav}>
+              AI Acceleration Gap
+            </Link>
+            <p className="tagline">Educational explorer · intuition before math</p>
+          </div>
+
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={navOpen}
+            aria-controls="site-nav"
+            onClick={() => setNavOpen((v) => !v)}
+          >
+            <span className="nav-toggle__bars" aria-hidden="true" />
+            <span className="nav-toggle__label">{navOpen ? 'Close' : 'Menu'}</span>
+          </button>
+
+          <nav
+            id="site-nav"
+            className={`site-nav${navOpen ? ' is-open' : ''}`}
+            aria-label="Lesson navigation"
+          >
+            <Link to="/" onClick={closeNav}>
+              Overview
+            </Link>
+            {models.map((m) => (
+              <a key={m.id} href={`#${m.id}`} onClick={closeNav}>
+                {navLabel(m.title)}
+              </a>
+            ))}
+          </nav>
         </div>
-        <nav className="site-nav">
-          <Link to="/">Overview</Link>
-          {models.map((m) => (
-            <a key={m.id} href={`#${m.id}`}>
-              {navLabel(m.title)}
-            </a>
-          ))}
-        </nav>
       </header>
 
-      <main>
+      <main className="site-main">
         <Outlet />
       </main>
 
       <footer className="site-footer">
         <p>
           Models are conceptual teaching tools, not forecasts. Based on Mohsen Haddadi&apos;s
-          article <em>Artificial Intelligence Acceleration and the Critical Threshold of Human
-          Civilization</em>.
+          article{' '}
+          <em>
+            Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization
+          </em>
+          .
         </p>
         <p className="muted">
           Sections: {sections.join(' · ')} · MIT License ·{' '}
