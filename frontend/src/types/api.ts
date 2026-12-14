@@ -24,6 +24,9 @@ export interface ModelSpec {
   notice: string[]
   parameters: ParamSpec[]
   endpoint: string
+  chart?: string
+  special?: string
+  what_this_adds?: string
 }
 
 export interface RegistryPayload {

@@ -17,11 +17,10 @@ const COLORS = {
   B: '#9b2226',
   G: '#2a9d8f',
   V: '#e9c46a',
-  U: '#e76f51',
-  exp: '#264653',
-  super: '#e76f51',
-  log: '#2a9d8f',
+  W: '#e76f51',
   H: '#6d597a',
+  var: '#264653',
+  acf: '#6a4c93',
 }
 
 function zipSeries(
@@ -45,6 +44,90 @@ export function buildChartConfig(
   if (!raw) return null
 
   switch (modelId) {
+    case 'team_bottleneck':
+    case 'dev_bottleneck': {
+      const t = raw.t as number[]
+      const data = zipSeries(t, {
+        G: raw.G as number[],
+        V: raw.V as number[],
+        W: (raw.W as number[]) || (raw.U as number[]),
+      })
+      return {
+        data,
+        xKey: 't',
+        xLabel: 'time',
+        yLabel: 'work / backlog',
+        series: [
+          { key: 'G', label: 'Generated G', color: COLORS.G },
+          { key: 'V', label: 'Validated V', color: COLORS.V },
+          { key: 'W', label: 'Backlog W', color: COLORS.W },
+        ],
+        footer: `R_dev = G/V ≈ ${(raw.R_dev as number).toFixed(2)}`,
+      }
+    }
+    case 'adoption_overload': {
+      const A = raw.A as number[]
+      const data = A.map((a, i) => ({
+        t: a,
+        R_dev: (raw.R_dev as number[])[i],
+        G: (raw.G as number[])[i],
+        V: (raw.V as number[])[i],
+      }))
+      const worsens = raw.worsens as boolean
+      const delta = raw.delta as number
+      return {
+        data,
+        xKey: 't',
+        xLabel: 'adoption A',
+        yLabel: 'R_dev = G/V',
+        series: [
+          { key: 'R_dev', label: 'R_dev(A)', color: COLORS.R },
+          { key: 'G', label: 'G(A)', color: COLORS.G },
+          { key: 'V', label: 'V(A)', color: COLORS.V },
+        ],
+        footer: `g − ηQ = ${delta.toFixed(3)} → AI ${worsens ? 'worsens' : 'eases'} overload as A rises`,
+      }
+    }
+    case 'erosion_tipping': {
+      const t = raw.t as number[]
+      const data = zipSeries(t, { B: raw.B as number[] })
+      const outcome = raw.outcome as { outcome: string; B_c: number }
+      return {
+        data,
+        xKey: 't',
+        xLabel: 'time',
+        yLabel: 'stress B',
+        series: [{ key: 'B', label: 'B(t)', color: COLORS.B }],
+        footer: `B_c ≈ ${Number(raw.B_c).toFixed(3)} · outcome: ${outcome.outcome}`,
+      }
+    }
+    case 'smooth_ews': {
+      const ews = raw.ews as {
+        t: number[]
+        B: number[]
+        variance: Array<number | null>
+        acf1: Array<number | null>
+      }
+      const data = ews.t.map((ti, i) => ({
+        t: ti,
+        B: ews.B[i],
+        variance: ews.variance[i],
+        acf1: ews.acf1[i],
+      }))
+      return {
+        data,
+        xKey: 't',
+        xLabel: 'time (R₀ ramping)',
+        yLabel: 'B / EWS',
+        series: [
+          { key: 'B', label: 'B(t) noisy', color: COLORS.B },
+          { key: 'variance', label: 'rolling var', color: COLORS.var },
+          { key: 'acf1', label: 'lag-1 ACF', color: COLORS.acf },
+        ],
+        footer: 'Early-warning demo: variance & autocorrelation often rise before a tip.',
+      }
+    }
+    case 'acceleration_gap_analogy':
     case 'acceleration_gap': {
       const t = raw.t as number[]
       const data = zipSeries(t, {
@@ -59,114 +142,17 @@ export function buildChartConfig(
         xLabel: 'time (years)',
         yLabel: 'index / ratio',
         series: [
-          { key: 'T', label: 'T(t) pressure', color: COLORS.T },
-          { key: 'C', label: 'C(t) capacity', color: COLORS.C },
-          { key: 'R', label: 'R(t) = T/C', color: COLORS.R },
+          { key: 'T', label: 'T(t)', color: COLORS.T },
+          { key: 'C', label: 'C(t)', color: COLORS.C },
+          { key: 'R', label: 'R(t)', color: COLORS.R },
         ],
         footer:
           t_c != null
-            ? `Crossing time t_c ≈ ${t_c.toFixed(2)} years (model illustration, not a forecast).`
+            ? `Analogy only: t_c ≈ ${t_c.toFixed(2)} yr (not a forecast).`
             : 'No future crossing for these parameters.',
       }
     }
-    case 'adoption': {
-      const t = raw.t as number[]
-      const data = zipSeries(t, { A: raw.A as number[] })
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'time',
-        yLabel: 'effective adoption A',
-        series: [{ key: 'A', label: 'A(t)', color: COLORS.A }],
-        footer: `Equilibrium A* ≈ ${(raw.A_star as number).toFixed(3)}`,
-      }
-    }
-    case 'capacity_ai': {
-      const A = raw.A as number[]
-      const C = raw.C as number[]
-      const R = raw.R as number[]
-      const data = A.map((a, i) => ({ t: a, C: C[i], R: R[i] }))
-      const point = raw.point as { C: number; R: number; A: number }
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'adoption A',
-        yLabel: 'C and R',
-        series: [
-          { key: 'C', label: 'Capacity C', color: COLORS.C },
-          { key: 'R', label: 'Ratio R', color: COLORS.R },
-        ],
-        footer: `At A=${point.A.toFixed(2)}: C≈${point.C.toFixed(3)}, R≈${point.R.toFixed(3)}`,
-      }
-    }
-    case 'dev_bottleneck': {
-      const t = raw.t as number[]
-      const data = zipSeries(t, {
-        G: raw.G as number[],
-        V: raw.V as number[],
-        U: raw.U as number[],
-      })
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'time',
-        yLabel: 'work / backlog',
-        series: [
-          { key: 'G', label: 'Generated G', color: COLORS.G },
-          { key: 'V', label: 'Validated V', color: COLORS.V },
-          { key: 'U', label: 'Backlog U', color: COLORS.U },
-        ],
-        footer: `R_dev = G/V ≈ ${(raw.R_dev as number).toFixed(2)}`,
-      }
-    }
-    case 'stress': {
-      const t = raw.t as number[]
-      const data = zipSeries(t, { B: raw.B as number[] })
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'time',
-        yLabel: 'stress B',
-        series: [{ key: 'B', label: 'B(t)', color: COLORS.B }],
-        footer: `Plateau B* ≈ ${(raw.B_star as number).toFixed(3)}`,
-      }
-    }
-    case 'nonlinear_stress': {
-      const t = raw.t as number[]
-      const data = zipSeries(t, { B: raw.B as number[] })
-      const R_crit = raw.R_crit as number
-      const eqs = raw.equilibria as number[]
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'time',
-        yLabel: 'stress B',
-        series: [{ key: 'B', label: 'B(t) nonlinear', color: COLORS.B }],
-        footer: `R_crit ≈ ${R_crit.toFixed(3)}; equilibria: ${
-          eqs.length ? eqs.map((e) => e.toFixed(2)).join(', ') : 'none (runaway)'
-        }`,
-      }
-    }
-    case 'growth': {
-      const t = raw.t as number[]
-      const data = zipSeries(t, {
-        exponential: raw.exponential as number[],
-        super_exponential: raw.super_exponential as number[],
-        logistic: raw.logistic as number[],
-      })
-      return {
-        data,
-        xKey: 't',
-        xLabel: 'time',
-        yLabel: 'T(t)',
-        series: [
-          { key: 'exponential', label: 'Exponential', color: COLORS.exp },
-          { key: 'super_exponential', label: 'Super-exponential', color: COLORS.super },
-          { key: 'logistic', label: 'Logistic', color: COLORS.log },
-        ],
-        footer: `Mathematical blow-up time t* ≈ ${(raw.t_star as number).toFixed(2)} (model property, not a forecast).`,
-      }
-    }
+    case 'entropy_myths':
     case 'entropy': {
       const curve = raw.curve as { p: number[]; H: number[] }
       const data = curve.p.map((p, i) => ({ t: p, H: curve.H[i] }))
@@ -177,6 +163,28 @@ export function buildChartConfig(
         yLabel: 'H (bits)',
         series: [{ key: 'H', label: 'Binary entropy H(p)', color: COLORS.H }],
         footer: `At p=${(raw.p as number).toFixed(2)}, H≈${(raw.H as number).toFixed(3)} bits`,
+      }
+    }
+    case 'test_your_team': {
+      const weeks = raw.weeks as string[]
+      if (!weeks?.length) return null
+      const data = weeks.map((_w, i) => ({
+        t: i,
+        G: (raw.G as number[])[i],
+        V: (raw.V as number[])[i],
+        W: (raw.W as number[])[i],
+      }))
+      return {
+        data,
+        xKey: 't',
+        xLabel: 'week index',
+        yLabel: 'PRs / backlog',
+        series: [
+          { key: 'G', label: 'Opened≈G', color: COLORS.G },
+          { key: 'V', label: 'Merged≈V', color: COLORS.V },
+          { key: 'W', label: 'Backlog W', color: COLORS.W },
+        ],
+        footer: (raw.disclaimer as string) || undefined,
       }
     }
     default:

@@ -1,0 +1,83 @@
+id: smooth_ews
+title: "Smooth tipping & early-warning signals"
+section: "Tipping point"
+order: 4
+intuition: >
+  The discontinuous max(0, R−1) form jumps between regimes and does not produce
+  gradual critical slowing. A softplus overload yields a fold bifurcation as R₀
+  rises. Near the fold, recovery slows; in a noisy simulation, rolling variance
+  and lag-1 autocorrelation often climb — the early-warning idea of Scheffer et al. (2009),
+  now following from the model rather than being asserted separately.
+equation: "\\mathrm{softplus}_\\varepsilon(x)=\\varepsilon\\log(1+e^{x/\\varepsilon}),\\quad dB=f(B)\\,dt+\\sigma\\,dW"
+notice:
+  - "Watch recovery time τ rise as R₀ approaches the fold."
+  - "In the noisy run, variance and lag-1 autocorrelation tend to increase before the tip."
+  - "Indicators are suggestive, not universal alarms."
+what_this_adds: >
+  Links Section-style early-warning indicators to a smooth dynamical mechanism.
+parameters:
+  - key: R0
+    label: Baseline ratio
+    symbol: R₀
+    description: Control parameter for the smooth fold
+    type: float
+    default: 0.9
+    min: 0.7
+    max: 0.99
+    step: 0.01
+  - key: eps
+    label: Softplus smoothness
+    symbol: ε
+    description: Smaller ε → closer to a sharp max(0,·)
+    type: float
+    default: 0.15
+    min: 0.05
+    max: 0.5
+    step: 0.01
+  - key: sigma
+    label: Noise strength
+    symbol: σ
+    description: Diffusion for Euler–Maruyama
+    type: float
+    default: 0.08
+    min: 0.0
+    max: 0.25
+    step: 0.01
+  - key: a
+    label: Accumulation
+    symbol: a
+    description: Overload stress gain
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: b
+    label: Recovery
+    symbol: b
+    description: Recovery rate
+    type: float
+    default: 0.45
+    min: 0.1
+    max: 1.5
+    step: 0.05
+  - key: kappa
+    label: Erosion
+    symbol: κ
+    description: Stress→capacity coupling
+    type: float
+    default: 0.55
+    min: 0.1
+    max: 1.5
+    step: 0.05
+  - key: t_max
+    label: Time horizon
+    symbol: t_max
+    description: Length of noisy ramp simulation
+    type: float
+    default: 80.0
+    min: 20.0
+    max: 150.0
+    step: 5.0
+endpoint: /api/v1/models/smooth_ews/simulate
+chart: smooth_ews

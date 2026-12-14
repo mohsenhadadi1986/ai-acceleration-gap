@@ -7,24 +7,35 @@ import { ExplanationCard } from './ExplanationCard'
 import { ModelChart } from './ModelChart'
 import { ParameterPanel } from './ParameterPanel'
 import { ScenarioPanel } from './ScenarioPanel'
+import { TeamMetricsPanel } from './TeamMetricsPanel'
 
 interface Props {
   model: ModelSpec
 }
 
 function defaultsFrom(model: ModelSpec): ParamValues {
-  return Object.fromEntries(model.parameters.map((p) => [p.key, p.default]))
+  return Object.fromEntries(
+    (model.parameters || []).map((p) => [p.key, p.default]),
+  )
 }
 
 /**
- * One educational lesson driven entirely by the shared model registry.
- * No per-model page copies — charts adapt via chartAdapters.
+ * One educational lesson driven by the shared content registry.
  */
 export function LessonSection({ model }: Props) {
+  const isTeam = model.special === 'github_or_csv' || model.id === 'test_your_team'
   const [values, setValues] = useState<ParamValues>(() => defaultsFrom(model))
-  const { data, loading, error } = useModel(model.id, values)
+  const [teamData, setTeamData] = useState<Record<string, unknown> | null>(null)
+  const sim = useModel(isTeam ? '' : model.id, values)
 
-  const chart = useMemo(() => buildChartConfig(model.id, data), [model.id, data])
+  const data = isTeam ? teamData : sim.data
+  const loading = isTeam ? false : sim.loading
+  const error = isTeam ? null : sim.error
+
+  const chart = useMemo(
+    () => buildChartConfig(model.chart || model.id, data),
+    [model.chart, model.id, data],
+  )
 
   function onChange(key: string, value: number) {
     setValues((prev) => ({ ...prev, [key]: value }))
@@ -43,14 +54,27 @@ export function LessonSection({ model }: Props) {
 
       <ExplanationCard>{model.intuition}</ExplanationCard>
 
-      <EquationBlock latex={model.equation} caption="Every symbol is defined in the parameter panel." />
+      {model.what_this_adds ? (
+        <ExplanationCard title="What this adds" tone="notice">
+          {model.what_this_adds}
+        </ExplanationCard>
+      ) : null}
+
+      <EquationBlock
+        latex={model.equation}
+        caption="Symbols are defined in the parameter panel (or lesson text)."
+      />
 
       <div className="lesson-grid">
-        <ParameterPanel
-          parameters={model.parameters}
-          values={values}
-          onChange={onChange}
-        />
+        {isTeam ? (
+          <TeamMetricsPanel onResult={setTeamData} />
+        ) : (
+          <ParameterPanel
+            parameters={model.parameters}
+            values={values}
+            onChange={onChange}
+          />
+        )}
         <div className="lesson-chart-area">
           {loading && !data ? <p className="muted">Running model…</p> : null}
           {error ? <p className="status-err">{error}</p> : null}
@@ -62,20 +86,30 @@ export function LessonSection({ model }: Props) {
               yLabel={chart.yLabel}
               series={chart.series}
             />
-          ) : null}
+          ) : (
+            <p className="muted">
+              {isTeam
+                ? 'Fetch a public repo or upload a CSV to see G, V, and backlog W.'
+                : 'No chart yet.'}
+            </p>
+          )}
           {chart?.footer ? <p className="chart-footer">{chart.footer}</p> : null}
         </div>
       </div>
 
-      <ExplanationCard title="What to notice" tone="notice">
-        <ul>
-          {model.notice.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </ExplanationCard>
+      {model.notice?.length ? (
+        <ExplanationCard title="What to notice" tone="notice">
+          <ul>
+            {model.notice.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </ExplanationCard>
+      ) : null}
 
-      <ScenarioPanel modelId={model.id} values={values} onLoad={onLoad} />
+      {!isTeam && model.parameters?.length ? (
+        <ScenarioPanel modelId={model.id} values={values} onLoad={onLoad} />
+      ) : null}
     </section>
   )
 }

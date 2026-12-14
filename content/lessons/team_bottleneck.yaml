@@ -1,0 +1,55 @@
+id: team_bottleneck
+title: "The software-team bottleneck"
+section: "The gap problem"
+order: 1
+intuition: >
+  AI can help generate changes faster than a team can review, test, and ship them.
+  Measure generation G and validation V in the same units (pull requests, tickets,
+  deploys). Their ratio R_dev = G/V and the backlog W are observable — unlike an
+  abstract civilizational R = T/C with arbitrary normalization.
+equation: "R_{\\mathrm{dev}}=\\frac{G}{V},\\qquad \\frac{dW}{dt}=G-V"
+notice:
+  - "When G > V the backlog W grows linearly — more generation alone is not more delivery."
+  - "Keep G and V in matching units so R_dev = 1 is meaningful."
+what_this_adds: >
+  A same-unit operational core that students and teams can measure from PR and
+  deployment data, before any civilizational analogy.
+parameters:
+  - key: G
+    label: Generation rate
+    symbol: G
+    description: Work generated per time (PRs opened, tickets created, …)
+    type: float
+    default: 1.4
+    min: 0.1
+    max: 5.0
+    step: 0.1
+  - key: V
+    label: Validation rate
+    symbol: V
+    description: Work validated per time (PRs merged, deploys, …)
+    type: float
+    default: 1.0
+    min: 0.1
+    max: 5.0
+    step: 0.1
+  - key: W0
+    label: Initial backlog
+    symbol: W₀
+    description: Starting unvalidated work
+    type: float
+    default: 0.0
+    min: 0.0
+    max: 10.0
+    step: 0.5
+  - key: t_max
+    label: Time horizon
+    symbol: t_max
+    description: How far to simulate
+    type: float
+    default: 12.0
+    min: 1.0
+    max: 40.0
+    step: 0.5
+endpoint: /api/v1/models/team_bottleneck/simulate
+chart: team_bottleneck

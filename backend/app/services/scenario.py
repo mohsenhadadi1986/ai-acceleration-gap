@@ -15,82 +15,89 @@ from app.repositories.scenario import ScenarioRepository
 from app.schemas.scenario import ScenarioCreate, ScenarioUpdate
 from app.services.simulation import SimulationService
 
-# Paper worked-example presets (seeded once on startup)
 PAPER_SEED_SCENARIOS: list[dict[str, Any]] = [
     {
-        "title": "Paper example: crossing time ≈ 3.47 yr",
-        "model_id": "acceleration_gap",
-        "parameters": {"T0": 1.0, "C0": 2.0, "alpha": 0.3, "beta": 0.1, "t_max": 10.0},
-        "notes": (
-            "Hypothetical illustration from the article: "
-            "t_c = ln(2)/0.2 ≈ 3.47 years. Not a forecast."
-        ),
+        "title": "Team bottleneck: G ahead of V",
+        "model_id": "team_bottleneck",
+        "parameters": {"G": 1.4, "V": 1.0, "W0": 0.0, "t_max": 12.0},
+        "notes": "Backlog W grows when generation exceeds validation.",
     },
     {
-        "title": "Adoption with moderate distrust",
-        "model_id": "adoption",
-        "parameters": {"A0": 0.1, "lam": 0.4, "mu": 0.15, "t_max": 15.0},
-        "notes": "A* = λ/(λ+μ) ≈ 0.73 — access ≠ universal effective use.",
-    },
-    {
-        "title": "Safe AI boosts capacity",
-        "model_id": "capacity_ai",
-        "parameters": {"T": 1.5, "C0": 1.0, "A": 0.5, "Q": 0.7, "eta": 0.5},
-        "notes": "C = C0[1 + η A Q]; quality Q matters as much as adoption A.",
-    },
-    {
-        "title": "Dev bottleneck: generation ahead of validation",
-        "model_id": "dev_bottleneck",
-        "parameters": {"G": 1.4, "V": 1.0, "U0": 0.0, "t_max": 12.0},
-        "notes": "Unvalidated backlog grows when G > V.",
-    },
-    {
-        "title": "Linear stress under mild overload",
-        "model_id": "stress",
-        "parameters": {"R": 1.5, "B0": 0.0, "a": 1.0, "b": 0.5, "t_max": 15.0},
-        "notes": "B* = a(R−1)/b = 1.0 — finite plateau, not collapse.",
-    },
-    {
-        "title": "Nonlinear tipping: approach R_crit",
-        "model_id": "nonlinear_stress",
+        "title": "Headline: g > ηQ (AI worsens overload)",
+        "model_id": "adoption_overload",
         "parameters": {
-            "R": 1.6,
-            "B0": 0.1,
+            "G0": 1.0,
+            "V0": 1.0,
+            "g": 0.8,
+            "eta": 0.5,
+            "Q": 0.6,
+            "A": 0.5,
+        },
+        "notes": "ηQ=0.3; g=0.8 > 0.3 ⇒ d(R_dev)/dA > 0.",
+    },
+    {
+        "title": "Safe side: g < ηQ",
+        "model_id": "adoption_overload",
+        "parameters": {
+            "G0": 1.0,
+            "V0": 1.0,
+            "g": 0.2,
+            "eta": 0.5,
+            "Q": 0.6,
+            "A": 0.5,
+        },
+        "notes": "Generation boost below quality-weighted verification boost.",
+    },
+    {
+        "title": "Erosion: start below B_c (recover)",
+        "model_id": "erosion_tipping",
+        "parameters": {
+            "R0": 0.85,
+            "B0": 1.0,
             "a": 1.0,
-            "b0": 0.8,
-            "Bc": 1.0,
-            "t_max": 20.0,
+            "b": 0.35,
+            "kappa": 0.55,
+            "t_max": 30.0,
         },
-        "notes": (
-            "Recovery weakens with stress; R_crit = 1 + b0·Bc/a = 1.8. "
-            "Near the threshold, recovery slows (Scheffer et al. 2009)."
-        ),
+        "notes": "Choose B0 just below analytic B_c and watch recovery.",
     },
     {
-        "title": "Growth comparison defaults",
-        "model_id": "growth",
+        "title": "Erosion: start above B_c (runaway)",
+        "model_id": "erosion_tipping",
         "parameters": {
-            "T0": 1.0,
-            "alpha": 0.3,
-            "gamma": 0.05,
-            "r": 0.5,
-            "K": 10.0,
-            "t_max": 8.0,
+            "R0": 0.85,
+            "B0": 3.5,
+            "a": 1.0,
+            "b": 0.35,
+            "kappa": 0.55,
+            "t_max": 30.0,
         },
-        "notes": "Compare exponential, super-exponential (finite t*), and logistic.",
+        "notes": "Same parameters with B0 > B_c → runaway stress.",
     },
     {
-        "title": "Reviewer uncertainty at p=0.7",
-        "model_id": "entropy",
-        "parameters": {"p": 0.7},
-        "notes": "Binary Shannon entropy for 'is this AI output correct?'",
+        "title": "Smooth EWS near the fold",
+        "model_id": "smooth_ews",
+        "parameters": {
+            "R0": 0.92,
+            "eps": 0.15,
+            "sigma": 0.08,
+            "a": 1.0,
+            "b": 0.45,
+            "kappa": 0.55,
+            "t_max": 80.0,
+        },
+        "notes": "Variance and lag-1 autocorrelation as early-warning demos.",
+    },
+    {
+        "title": "Analogy only: t_c ≈ 3.47 yr",
+        "model_id": "acceleration_gap_analogy",
+        "parameters": {"T0": 1.0, "C0": 2.0, "alpha": 0.3, "beta": 0.1, "t_max": 10.0},
+        "notes": "Illustrative civilizational analogy — not a forecast.",
     },
 ]
 
 
 class ScenarioService:
-    """Validate model ids and orchestrate scenario CRUD."""
-
     def __init__(self, db: Session) -> None:
         self.repo = ScenarioRepository(db)
         self.sim = SimulationService()
@@ -144,9 +151,16 @@ class ScenarioService:
         self.repo.delete(row)
 
     def seed_paper_examples(self) -> int:
-        """Insert paper presets if no seed rows exist. Returns number inserted."""
+        """Replace legacy seeds if present; insert v0.2 presets once."""
         if self.repo.count_seeds() > 0:
-            return 0
+            # If old seed titles remain, wipe seeds and re-insert
+            items, _ = self.repo.list(limit=500)
+            seed_rows = [r for r in items if r.is_seed]
+            modern = any(r.model_id == "adoption_overload" for r in seed_rows)
+            if modern:
+                return 0
+            for row in seed_rows:
+                self.repo.delete(row)
         created = 0
         for item in PAPER_SEED_SCENARIOS:
             self.repo.create(ScenarioCreate(**item), is_seed=True)

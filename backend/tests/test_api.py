@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import math
+
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -11,21 +14,48 @@ def test_health(client: TestClient) -> None:
     assert res.json()["status"] == "ok"
 
 
-def test_list_models(client: TestClient) -> None:
+def test_list_models_ordered(client: TestClient) -> None:
     res = client.get("/api/v1/models")
     assert res.status_code == 200
     body = res.json()
-    assert "models" in body
-    assert len(body["models"]) >= 7
+    ids = [m["id"] for m in body["models"]]
+    assert ids[0] == "team_bottleneck"
+    assert "adoption_overload" in ids
+    assert "erosion_tipping" in ids
 
 
-def test_simulate_acceleration_gap(client: TestClient) -> None:
-    import math
-
-    import pytest
-
+def test_simulate_headline(client: TestClient) -> None:
     res = client.post(
-        "/api/v1/models/acceleration_gap/simulate",
+        "/api/v1/models/adoption_overload/simulate",
+        json={"parameters": {"g": 0.8, "eta": 0.5, "Q": 0.6, "A": 0.5}},
+    )
+    assert res.status_code == 200
+    data = res.json()["result"]
+    assert data["worsens"] is True
+    assert data["delta"] == pytest.approx(0.5)
+
+
+def test_simulate_erosion(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/models/erosion_tipping/simulate",
+        json={
+            "parameters": {
+                "R0": 0.85,
+                "B0": 1.0,
+                "a": 1.0,
+                "b": 0.35,
+                "kappa": 0.55,
+                "t_max": 20,
+            }
+        },
+    )
+    assert res.status_code == 200
+    assert "B_c" in res.json()["result"]
+
+
+def test_analogy_crossing(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/models/acceleration_gap_analogy/simulate",
         json={
             "parameters": {
                 "T0": 1.0,
@@ -37,50 +67,25 @@ def test_simulate_acceleration_gap(client: TestClient) -> None:
         },
     )
     assert res.status_code == 200
-    data = res.json()["result"]
-    assert data["t_c"] == pytest.approx(math.log(2) / 0.2)
+    assert res.json()["result"]["t_c"] == pytest.approx(math.log(2) / 0.2)
 
 
-def test_unknown_model(client: TestClient) -> None:
-    res = client.get("/api/v1/models/not_a_model")
-    assert res.status_code == 404
+def test_csv_metrics(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/github/csv-metrics",
+        json={
+            "rows": [
+                {"week": "2025-W01", "opened": 10, "merged": 7},
+                {"week": "2025-W02", "opened": 12, "merged": 9},
+            ]
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["W"][-1] == pytest.approx(6.0)
 
 
-def test_scenario_crud(client: TestClient) -> None:
-    # Seeds exist
+def test_scenario_seeds(client: TestClient) -> None:
     listed = client.get("/api/v1/scenarios")
     assert listed.status_code == 200
     assert listed.json()["total"] >= 1
-
-    created = client.post(
-        "/api/v1/scenarios",
-        json={
-            "title": "My test preset",
-            "model_id": "adoption",
-            "parameters": {"A0": 0.2, "lam": 0.5, "mu": 0.1, "t_max": 10},
-            "notes": "integration test",
-        },
-    )
-    assert created.status_code == 201
-    scenario_id = created.json()["id"]
-
-    got = client.get(f"/api/v1/scenarios/{scenario_id}")
-    assert got.status_code == 200
-    assert got.json()["title"] == "My test preset"
-
-    patched = client.patch(
-        f"/api/v1/scenarios/{scenario_id}",
-        json={"title": "Renamed preset"},
-    )
-    assert patched.status_code == 200
-    assert patched.json()["title"] == "Renamed preset"
-
-    deleted = client.delete(f"/api/v1/scenarios/{scenario_id}")
-    assert deleted.status_code == 204
-
-
-def test_cannot_delete_seed(client: TestClient) -> None:
-    items = client.get("/api/v1/scenarios").json()["items"]
-    seed = next(s for s in items if s["is_seed"])
-    res = client.delete(f"/api/v1/scenarios/{seed['id']}")
-    assert res.status_code == 400

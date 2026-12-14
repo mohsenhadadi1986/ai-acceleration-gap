@@ -1,0 +1,74 @@
+id: adoption_overload
+title: "When AI worsens overload: g > ηQ"
+section: "The software-team model"
+order: 2
+intuition: >
+  Let AI adoption A raise generation as G = G₀(1 + g A) and raise safe validation
+  as V = V₀(1 + η Q A). Differentiating the ratio shows a sharp, testable rule:
+  AI worsens R_dev as adoption rises exactly when g > η Q — when generation gains
+  outrun quality-weighted verification gains.
+equation: "G=G_0(1+gA),\\; V=V_0(1+\\eta Q A),\\quad \\frac{d}{dA}\\Bigl(\\frac{G}{V}\\Bigr)>0 \\iff g>\\eta Q"
+notice:
+  - "Slide g above ηQ and the map turns 'worsens' — that is the headline condition."
+  - "Raising quality Q expands the safe region (you can tolerate larger g)."
+  - "Worked example: η=0.5, Q=0.6 ⇒ ηQ=0.3; any g>0.3 increases overload with A."
+what_this_adds: >
+  A falsifiable inequality linking adoption, generation boost, and verification quality —
+  measurable on real teams.
+parameters:
+  - key: G0
+    label: Baseline generation
+    symbol: G₀
+    description: Generation without AI
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: V0
+    label: Baseline validation
+    symbol: V₀
+    description: Validation without AI
+    type: float
+    default: 1.0
+    min: 0.2
+    max: 3.0
+    step: 0.1
+  - key: g
+    label: Generation boost
+    symbol: g
+    description: How strongly adoption raises generation
+    type: float
+    default: 0.8
+    min: 0.0
+    max: 2.0
+    step: 0.05
+  - key: eta
+    label: Validation boost
+    symbol: η
+    description: How strongly adoption raises validation capacity
+    type: float
+    default: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.05
+  - key: Q
+    label: Quality / safety
+    symbol: Q
+    description: Reliability of AI-assisted work (0–1)
+    type: float
+    default: 0.6
+    min: 0.0
+    max: 1.0
+    step: 0.05
+  - key: A
+    label: Adoption
+    symbol: A
+    description: Effective AI adoption share
+    type: float
+    default: 0.5
+    min: 0.0
+    max: 1.0
+    step: 0.05
+endpoint: /api/v1/models/adoption_overload/simulate
+chart: adoption_overload

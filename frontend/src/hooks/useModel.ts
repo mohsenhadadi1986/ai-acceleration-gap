@@ -14,11 +14,15 @@ export function useModel(modelId: string, parameters: ParamValues): UseModelStat
   const debounced = useDebouncedValue(parameters, 220)
   const [state, setState] = useState<UseModelState>({
     data: null,
-    loading: true,
+    loading: Boolean(modelId),
     error: null,
   })
 
   useEffect(() => {
+    if (!modelId) {
+      setState({ data: null, loading: false, error: null })
+      return
+    }
     let cancelled = false
     setState((s) => ({ ...s, loading: true, error: null }))
     api

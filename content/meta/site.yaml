@@ -1,0 +1,30 @@
+title: "AI Acceleration Gap"
+subtitle: "Technological Growth, Human Adaptation, and Systemic Instability"
+paper_title: "Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization"
+paper_subtitle: "Technological Growth, Human Adaptation, and the Risk of Systemic Instability"
+disclaimer: >
+  All models are conceptual teaching tools for education — not empirical forecasts
+  of civilizational outcomes. They must be tested with operational data before
+  drawing predictive conclusions.
+citation_note: "Mohsen Haddadi — educational companion repository"
+verified_data:
+  iea_2026:
+    statement: "Global data-centre electricity ~485 TWh in 2025, rising to ~950 TWh by 2030 (IEA Key Questions on Energy and AI, April 2026)."
+    url: "https://www.iea.org/reports/key-questions-on-energy-and-ai"
+  so_2025:
+    statement: "84% of developers use or plan to use AI tools; 46% actively distrust AI output accuracy (Stack Overflow Developer Survey 2025)."
+    url: "https://survey.stackoverflow.co/2025/ai"
+  so_2026:
+    statement: "83% use at least one AI tool; trust is conditional — 48% trust AI when they can easily verify output (Stack Overflow Developer Survey 2026)."
+    url: "https://survey.stackoverflow.co/2026/ai/data"
+  dora_2025:
+    statement: "AI is an amplifier of organizational strengths and weaknesses; ~90% of surveyed professionals use AI at work (DORA 2025 State of AI-assisted Software Development)."
+    url: "https://dora.dev/research/2025/dora-report/"
+lesson_order:
+  - team_bottleneck
+  - adoption_overload
+  - erosion_tipping
+  - smooth_ews
+  - test_your_team
+  - acceleration_gap_analogy
+  - entropy_myths

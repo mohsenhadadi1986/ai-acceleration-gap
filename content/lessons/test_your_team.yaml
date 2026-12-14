@@ -1,0 +1,18 @@
+id: test_your_team
+title: "Test it on your team"
+section: "How to test"
+order: 5
+intuition: >
+  Approximate G by pull requests opened per week and V by PRs merged per week.
+  Build backlog W from the cumulative gap and compute R_dev = G/V. You can fetch
+  a public GitHub repository or upload a CSV with columns week, opened, merged.
+equation: "G\\approx\\#\\text{PRs opened}/\\text{week},\\quad V\\approx\\#\\text{PRs merged}/\\text{week}"
+notice:
+  - "This is a coarse proxy — not a full DORA instrumentation — but it makes the model falsifiable."
+  - "Review lag and reopen rates are natural next metrics."
+what_this_adds: >
+  An empirical path from the classroom model to public repository telemetry.
+parameters: []
+endpoint: /api/v1/github/pr-metrics
+chart: test_your_team
+special: github_or_csv

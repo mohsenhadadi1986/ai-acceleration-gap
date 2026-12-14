@@ -5,6 +5,19 @@ interface Props {
   models: ModelSpec[]
 }
 
+function navLabel(title: string): string {
+  const short: Record<string, string> = {
+    'The software-team bottleneck': 'Bottleneck',
+    'When AI worsens overload: g > ηQ': 'g > ηQ',
+    'Stress erodes capacity — the tipping threshold B_c': 'B_c tipping',
+    'Smooth tipping & early-warning signals': 'EWS',
+    'Test it on your team': 'Test team',
+    'Civilizational analogy: R = T/C': 'Analogy',
+    "What entropy does and doesn't tell us": 'Entropy',
+  }
+  return short[title] ?? title.slice(0, 18)
+}
+
 export function Layout({ models }: Props) {
   const sections = [...new Set(models.map((m) => m.section))]
 
@@ -19,7 +32,7 @@ export function Layout({ models }: Props) {
           <Link to="/">Overview</Link>
           {models.map((m) => (
             <a key={m.id} href={`#${m.id}`}>
-              {m.title.split(' ')[0]}
+              {navLabel(m.title)}
             </a>
           ))}
         </nav>

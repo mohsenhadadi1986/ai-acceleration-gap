@@ -1,0 +1,97 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { API_BASE_URL } from '../config'
+
+interface Props {
+  onResult: (data: Record<string, unknown>) => void
+}
+
+/** Fetch GitHub PR metrics or submit CSV for the team lesson. */
+export function TeamMetricsPanel({ onResult }: Props) {
+  const [owner, setOwner] = useState('fastapi')
+  const [repo, setRepo] = useState('fastapi')
+  const [status, setStatus] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  async function loadGithub(e: FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
+    setStatus(null)
+    try {
+      const url = `${API_BASE_URL}/github/pr-metrics?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`
+      const res = await fetch(url)
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.detail || res.statusText)
+      onResult(body)
+      setStatus(`Loaded ${body.weeks?.length ?? 0} weeks from ${owner}/${repo}`)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Fetch failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function loadCsv(file: File) {
+    setLoading(true)
+    setError(null)
+    setStatus(null)
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      const res = await fetch(`${API_BASE_URL}/github/csv-file`, {
+        method: 'POST',
+        body: form,
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.detail || res.statusText)
+      onResult(body)
+      setStatus(`Loaded CSV (${body.weeks?.length ?? 0} weeks)`)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="scenario-panel">
+      <h3>Load team telemetry</h3>
+      <p className="muted">
+        Public GitHub repo (opened≈G, merged≈V) or CSV with columns{' '}
+        <code>week,opened,merged</code>. Optional <code>GITHUB_TOKEN</code> raises rate limits.
+      </p>
+      <form className="scenario-form" onSubmit={loadGithub}>
+        <input
+          value={owner}
+          onChange={(e) => setOwner(e.target.value)}
+          placeholder="owner"
+          aria-label="GitHub owner"
+        />
+        <input
+          value={repo}
+          onChange={(e) => setRepo(e.target.value)}
+          placeholder="repo"
+          aria-label="GitHub repo"
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? 'Loading…' : 'Fetch PR metrics'}
+        </button>
+      </form>
+      <label className="parameter-slider">
+        <span className="parameter-slider__label">Or upload CSV</span>
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) void loadCsv(f)
+          }}
+        />
+      </label>
+      {status ? <p className="status-ok">{status}</p> : null}
+      {error ? <p className="status-err">{error}</p> : null}
+    </div>
+  )
+}

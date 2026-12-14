@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install shared simulation package + backend deps
 COPY pyproject.toml requirements.txt README.md /app/
 COPY src /app/src
+COPY content /app/content
 COPY backend/requirements.txt /app/backend/requirements.txt
 
 RUN pip install --upgrade pip \

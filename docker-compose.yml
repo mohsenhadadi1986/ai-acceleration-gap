@@ -34,14 +34,13 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      # Local compose publishes Postgres on the host. Connecting via
-      # host.docker.internal works on Docker Desktop and on Linux hosts
-      # even when container-bridge TCP is restricted. Production override
-      # switches back to the internal `db` hostname (see docker-compose.prod.yml).
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:-gap}@host.docker.internal:5432/${POSTGRES_DB:-acceleration_gap}
+      # Prefer internal Compose DNS `db`. Entrypoint falls back to
+      # host.docker.internal if bridge networking is unavailable.
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-gap}:${POSTGRES_PASSWORD:-gap}@db:5432/${POSTGRES_DB:-acceleration_gap}
       ENVIRONMENT: ${ENVIRONMENT:-development}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

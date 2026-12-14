@@ -14,25 +14,28 @@ export function HomePage({ models, disclaimer }: Props) {
       <section className="hero">
         <div className="hero-copy">
           <h1 className="brand-hero">AI Acceleration Gap</h1>
-          <p className="hero-subhead">When technology outpaces the capacity to absorb it</p>
+          <p className="hero-subhead">
+            From team bottlenecks to tipping points — measurable first
+          </p>
           <p className="lede">
-            An interactive walkthrough of the Civilizational Acceleration Gap Hypothesis.
-            Start with intuition, meet each symbol in plain language, then move the sliders.
+            Start with pull-request generation vs validation, learn when AI worsens
+            overload (<em>g &gt; ηQ</em>), explore a derived stress threshold, then
+            test the ideas on a public repository.
           </p>
         </div>
         <div className="hero-visual" aria-hidden="true" />
       </section>
 
-      <ExplanationCard title="Core idea" tone="default">
-        Let <strong>T(t)</strong> be technological pressure and <strong>C(t)</strong> societal
-        adaptation capacity. Their ratio <strong>R(t) = T(t)/C(t)</strong> is the acceleration
-        gap. R = 1 is a model threshold chosen for teaching — not an empirically proven
-        civilizational critical point.
+      <ExplanationCard title="Storyline" tone="default">
+        Gap problem → software-team model → tipping point → how to test with PR and
+        deployment data. The civilizational ratio <strong>R = T/C</strong> appears only
+        as a closing analogy; the operational core is <strong>G</strong>, <strong>V</strong>,
+        and backlog <strong>W</strong> in the same units.
       </ExplanationCard>
 
       <EquationBlock
-        latex={String.raw`R(t)=\frac{T(t)}{C(t)}`}
-        caption="Civilizational Acceleration Ratio"
+        latex={String.raw`\frac{d}{dA}\Bigl(\frac{G}{V}\Bigr)>0 \iff g>\eta Q`}
+        caption="Headline result: AI worsens overload iff generation boost beats quality-weighted verification"
       />
 
       <ExplanationCard title="Disclaimer" tone="disclaimer">

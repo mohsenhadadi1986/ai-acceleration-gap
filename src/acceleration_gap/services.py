@@ -1,4 +1,4 @@
-"""Run each educational model once — reused by API, figures, and notebooks."""
+"""Run each educational model — reused by API, figures, and notebooks."""
 
 from __future__ import annotations
 
@@ -6,13 +6,153 @@ from typing import Any
 
 import numpy as np
 
-from . import adoption, capacity, crossing, dev_bottleneck, entropy, growth, nonlinear_stress, stress
+from . import (
+    crossing,
+    entropy,
+    erosion,
+    smooth_tipping,
+    stochastic_ews,
+    team_flow,
+)
+from .content import defaults_for
 from .ode import series_dict, time_grid
-from .parameters import defaults_for
+
+
+def run_team_bottleneck(**params: float) -> dict[str, Any]:
+    d = defaults_for("team_bottleneck")
+    d.update(params)
+    t = time_grid(d["t_max"])
+    G = np.full_like(t, d["G"])
+    V = np.full_like(t, d["V"])
+    W = team_flow.backlog_trajectory(t, G, V, W0=d["W0"])
+    payload = series_dict(t, G=G, V=V, W=W)
+    payload["R_dev"] = float(d["G"] / d["V"])
+    return payload
+
+
+def run_adoption_overload(**params: float) -> dict[str, Any]:
+    d = defaults_for("adoption_overload")
+    d.update(params)
+    A_grid = np.linspace(0.0, 1.0, 101)
+    G = team_flow.generation_rate(d["G0"], A_grid, d["g"])
+    V = team_flow.validation_rate(d["V0"], A_grid, d["eta"], d["Q"])
+    R = G / V
+    delta = team_flow.adoption_derivative_sign(d["g"], d["eta"], d["Q"])
+    g_grid = np.linspace(0.0, 2.0, 81)
+    gmap = team_flow.gv_map(g_grid, d["eta"], d["Q"])
+    A_point = d["A"]
+    R_point = float(
+        team_flow.developer_ratio_coupled(
+            d["G0"], d["V0"], A_point, d["g"], d["eta"], d["Q"]
+        )
+    )
+    return {
+        "A": A_grid.tolist(),
+        "G": G.tolist(),
+        "V": V.tolist(),
+        "R_dev": R.tolist(),
+        "delta": delta,
+        "eta_Q": d["eta"] * d["Q"],
+        "worsens": bool(delta > 0),
+        "point": {"A": A_point, "R_dev": R_point, "g": d["g"], "eta": d["eta"], "Q": d["Q"]},
+        "map": {
+            "g": gmap["g"].tolist(),
+            "eta_Q": float(d["eta"] * d["Q"]),
+            "worsens": gmap["worsens"].tolist(),
+            "delta": gmap["delta"].tolist(),
+        },
+    }
+
+
+def run_erosion_tipping(**params: float) -> dict[str, Any]:
+    d = defaults_for("erosion_tipping")
+    d.update(params)
+    B_c = erosion.critical_stress(R0=d["R0"], a=d["a"], b=d["b"], kappa=d["kappa"])
+    t = time_grid(d["t_max"])
+    B = erosion.erosion_trajectory(
+        t, B0=d["B0"], R0=d["R0"], a=d["a"], b=d["b"], kappa=d["kappa"]
+    )
+    outcome = erosion.classify_outcome(
+        B0=d["B0"], R0=d["R0"], a=d["a"], b=d["b"], kappa=d["kappa"], t_max=d["t_max"]
+    )
+    # Phase line f(B)
+    B_grid = np.linspace(0.0, max(B_c * 1.8, d["B0"] * 1.5, 2.0), 200)
+    fB = np.array(
+        [
+            erosion.erosion_rhs(float(bi), d["R0"], d["a"], d["b"], d["kappa"])
+            for bi in B_grid
+        ]
+    )
+    payload = series_dict(t, B=B)
+    payload["B_c"] = B_c
+    payload["B_th"] = erosion.overload_onset_stress(d["R0"], d["kappa"])
+    payload["outcome"] = outcome
+    payload["phase"] = {"B": B_grid.tolist(), "f": fB.tolist()}
+    return payload
+
+
+def run_smooth_ews(**params: float) -> dict[str, Any]:
+    d = defaults_for("smooth_ews")
+    d.update(params)
+    R0_grid = np.linspace(0.75, 0.98, 50)
+    bif = smooth_tipping.fold_bifurcation_curve(
+        R0_grid, a=d["a"], b=d["b"], kappa=d["kappa"], eps=d["eps"]
+    )
+    csd = smooth_tipping.recovery_time_vs_control(
+        R0_grid, a=d["a"], b=d["b"], kappa=d["kappa"], eps=d["eps"]
+    )
+    ews = stochastic_ews.early_warning_run(
+        t_max=d["t_max"],
+        R0_start=0.8,
+        R0_end=min(0.98, float(d["R0"]) + 0.08),
+        a=d["a"],
+        b=d["b"],
+        kappa=d["kappa"],
+        eps=d["eps"],
+        sigma=d["sigma"],
+    )
+    t_det = time_grid(min(40.0, d["t_max"]))
+    B_det = smooth_tipping.smooth_trajectory(
+        t_det,
+        B0=0.3,
+        R0=d["R0"],
+        a=d["a"],
+        b=d["b"],
+        kappa=d["kappa"],
+        eps=d["eps"],
+    )
+    return {
+        **series_dict(t_det, B=B_det),
+        "bifurcation": {
+            "R0": bif["R0"].tolist(),
+            "B_low": [None if np.isnan(v) else float(v) for v in bif["B_low"]],
+            "B_high": [None if np.isnan(v) else float(v) for v in bif["B_high"]],
+            "fold_R0": bif["fold_R0"],
+        },
+        "critical_slowing": {
+            "R0": csd["R0"].tolist(),
+            "tau_recover": [
+                None if np.isnan(v) else float(v) for v in csd["tau_recover"]
+            ],
+        },
+        "ews": {
+            "t": ews["t"].tolist(),
+            "B": ews["B"].tolist(),
+            "R0": ews["R0"].tolist(),
+            "variance": [
+                None if np.isnan(v) else float(v) for v in ews["variance"]
+            ],
+            "acf1": [None if np.isnan(v) else float(v) for v in ews["acf1"]],
+        },
+    }
 
 
 def run_acceleration_gap(**params: float) -> dict[str, Any]:
-    d = defaults_for("acceleration_gap")
+    # Content id is acceleration_gap_analogy; keep runner name for aliases
+    try:
+        d = defaults_for("acceleration_gap_analogy")
+    except KeyError:
+        d = defaults_for("acceleration_gap")
     d.update(params)
     t = time_grid(d["t_max"])
     sim = crossing.simulate_gap(
@@ -20,150 +160,14 @@ def run_acceleration_gap(**params: float) -> dict[str, Any]:
     )
     payload = series_dict(sim["t"], T=sim["T"], C=sim["C"], R=sim["R"])
     payload["t_c"] = sim["t_c"]
-    payload["meta"] = {
-        "T0": d["T0"],
-        "C0": d["C0"],
-        "alpha": d["alpha"],
-        "beta": d["beta"],
-    }
-    return payload
-
-
-def run_adoption(**params: float) -> dict[str, Any]:
-    d = defaults_for("adoption")
-    d.update(params)
-    t = time_grid(d["t_max"])
-    A = adoption.adoption_trajectory(t, A0=d["A0"], lam=d["lam"], mu=d["mu"])
-    a_star = adoption.adoption_equilibrium(lam=d["lam"], mu=d["mu"])
-    payload = series_dict(t, A=A)
-    payload["A_star"] = a_star
-    return payload
-
-
-def run_capacity_ai(**params: float) -> dict[str, Any]:
-    d = defaults_for("capacity_ai")
-    d.update(params)
-    # Sweep A for an educational curve at fixed Q, eta, T, C0
-    A_grid = np.linspace(0.0, 1.0, 101)
-    C = capacity.capacity_with_ai(d["C0"], A_grid, Q=d["Q"], eta=d["eta"])
-    R = capacity.ratio_with_ai_capacity(d["T"], d["C0"], A_grid, Q=d["Q"], eta=d["eta"])
-    C_point = float(capacity.capacity_with_ai(d["C0"], d["A"], Q=d["Q"], eta=d["eta"]))
-    R_point = float(d["T"] / C_point)
-    return {
-        "A": A_grid.tolist(),
-        "C": C.tolist(),
-        "R": R.tolist(),
-        "point": {"A": d["A"], "Q": d["Q"], "C": C_point, "R": R_point, "T": d["T"]},
-    }
-
-
-def run_dev_bottleneck(**params: float) -> dict[str, Any]:
-    d = defaults_for("dev_bottleneck")
-    d.update(params)
-    t = time_grid(d["t_max"])
-    G = np.full_like(t, d["G"])
-    V = np.full_like(t, d["V"])
-    U = dev_bottleneck.accumulated_backlog(t, G, V, U0=d["U0"])
-    R_dev = float(dev_bottleneck.developer_ratio(d["G"], d["V"]))
-    payload = series_dict(t, G=G, V=V, U=U)
-    payload["R_dev"] = R_dev
-    return payload
-
-
-def run_stress(**params: float) -> dict[str, Any]:
-    d = defaults_for("stress")
-    d.update(params)
-    t = time_grid(d["t_max"])
-    B = stress.stress_trajectory(t, R=d["R"], B0=d["B0"], a=d["a"], b=d["b"])
-    B_star = stress.stress_equilibrium(R=d["R"], a=d["a"], b=d["b"])
-    payload = series_dict(t, B=B)
-    payload["B_star"] = B_star
-    return payload
-
-
-def run_nonlinear_stress(**params: float) -> dict[str, Any]:
-    d = defaults_for("nonlinear_stress")
-    d.update(params)
-    t = time_grid(d["t_max"])
-    B = nonlinear_stress.nonlinear_stress_trajectory(
-        t, R=d["R"], B0=d["B0"], a=d["a"], b0=d["b0"], Bc=d["Bc"]
-    )
-    eqs = nonlinear_stress.nonlinear_stress_equilibrium(
-        R=d["R"], a=d["a"], b0=d["b0"], Bc=d["Bc"]
-    )
-    R_crit = nonlinear_stress.critical_R(a=d["a"], b0=d["b0"], Bc=d["Bc"])
-
-    R_grid = np.linspace(0.9, min(R_crit * 0.98, 2.4), 80)
-    bif = nonlinear_stress.bifurcation_curve(R_grid, a=d["a"], b0=d["b0"], Bc=d["Bc"])
-    csd = nonlinear_stress.critical_slowing_down(
-        R_grid, a=d["a"], b0=d["b0"], Bc=d["Bc"]
-    )
-
-    # Optional bistability scan with capacity feedback
-    bi = nonlinear_stress.bistable_capacity_feedback_equilibria(
-        T=d["R"] * 1.0,  # interpret as pressure index for demo
-        C0=1.0,
-        a=d["a"],
-        b0=d["b0"],
-        Bc=d["Bc"],
-        kappa=0.5,
-    )
-
-    payload = series_dict(t, B=B)
-    payload["equilibria"] = eqs
-    payload["R_crit"] = R_crit
-    payload["bifurcation"] = {
-        "R": bif["R"].tolist(),
-        "B_star": [
-            None if np.isnan(v) else float(v) for v in bif["B_star"].tolist()
-        ],
-    }
-    payload["critical_slowing"] = {
-        "R": csd["R"].tolist(),
-        "tau_recover": [
-            None if np.isnan(v) else float(v) for v in csd["tau_recover"].tolist()
-        ],
-        "b_eff": [
-            None if np.isnan(v) else float(v) for v in csd["b_eff"].tolist()
-        ],
-    }
-    payload["bistability_demo"] = {
-        "B": bi["B"].tolist(),
-        "f": bi["f"].tolist(),
-        "equilibria": bi["equilibria"],
-    }
-    return payload
-
-
-def run_growth(**params: float) -> dict[str, Any]:
-    d = defaults_for("growth")
-    d.update(params)
-    t_star = growth.super_exponential_blowup_time(
-        T0=d["T0"], alpha=d["alpha"], gamma=d["gamma"]
-    )
-    # Keep horizon before blow-up for a clean chart
-    t_max = min(d["t_max"], 0.9 * t_star)
-    t = time_grid(t_max)
-    cmp = growth.compare_growth_models(
-        t,
-        T0=d["T0"],
-        alpha=d["alpha"],
-        gamma=d["gamma"],
-        r=d["r"],
-        K=d["K"],
-    )
-    payload = series_dict(
-        t,
-        exponential=cmp["exponential"],
-        super_exponential=cmp["super_exponential"],
-        logistic=cmp["logistic"],
-    )
-    payload["t_star"] = t_star
     return payload
 
 
 def run_entropy(**params: float) -> dict[str, Any]:
-    d = defaults_for("entropy")
+    try:
+        d = defaults_for("entropy_myths")
+    except KeyError:
+        d = {"p": 0.7}
     d.update(params)
     p = float(np.clip(d["p"], 0.0, 1.0))
     H = entropy.binary_entropy(p)
@@ -173,22 +177,44 @@ def run_entropy(**params: float) -> dict[str, Any]:
         "p": p,
         "H": H,
         "curve": {"p": p_grid.tolist(), "H": H_grid.tolist()},
+        "myths": [
+            {
+                "myth": "Entropy always rises, so society must disorder.",
+                "fact": "Civilization is an open system and can export entropy.",
+            },
+            {
+                "myth": "More AI text means higher Shannon entropy.",
+                "fact": "H measures uncertainty in a distribution, not document count.",
+            },
+            {
+                "myth": "Landauer's principle explains data-centre TWh.",
+                "fact": "It is a theoretical lower bound on bit erasure, far below real loads.",
+            },
+        ],
     }
 
 
 RUNNERS = {
+    "team_bottleneck": run_team_bottleneck,
+    "adoption_overload": run_adoption_overload,
+    "erosion_tipping": run_erosion_tipping,
+    "smooth_ews": run_smooth_ews,
+    "acceleration_gap_analogy": run_acceleration_gap,
     "acceleration_gap": run_acceleration_gap,
-    "adoption": run_adoption,
-    "capacity_ai": run_capacity_ai,
-    "dev_bottleneck": run_dev_bottleneck,
-    "stress": run_stress,
-    "nonlinear_stress": run_nonlinear_stress,
-    "growth": run_growth,
+    "entropy_myths": run_entropy,
     "entropy": run_entropy,
+    # legacy aliases
+    "dev_bottleneck": run_team_bottleneck,
+    "nonlinear_stress": run_erosion_tipping,
 }
 
 
 def run_model(model_id: str, **params: float) -> dict[str, Any]:
+    if model_id == "test_your_team":
+        return {
+            "message": "Use /api/v1/github/pr-metrics or CSV upload — not a pure ODE model.",
+            "hint": "Provide owner/repo or week,opened,merged CSV.",
+        }
     if model_id not in RUNNERS:
         raise KeyError(f"No runner for model: {model_id}")
     return RUNNERS[model_id](**params)

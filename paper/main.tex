@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor,fancybox}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,xcolor}
 \usepackage{enumitem}
 \usepackage[most]{tcolorbox}
 
@@ -10,15 +10,16 @@
 \tcbset{
   intuition/.style={colback=green!3,colframe=green!40!black,title=Intuition},
   example/.style={colback=blue!3,colframe=blue!40!black,title=Worked example},
-  disclaimer/.style={colback=red!3,colframe=red!40!black,title=Disclaimer}
+  disclaimer/.style={colback=red!3,colframe=red!40!black,title=Disclaimer},
+  myth/.style={colback=gray!5,colframe=gray!50!black,title=Myth vs fact}
 }
 
 \title{Artificial Intelligence Acceleration and\\
 the Critical Threshold of Human Civilization\\
-\large Entropy, Technological Growth, Human Adaptation,\\
-and the Risk of Systemic Instability\\[0.6em]
-\large\textit{Educational edition with intuition boxes, symbol tables,\\
-and interactive companion models}}
+\large Technological Growth, Human Adaptation,\\
+and the Risk of Systemic Instability\\[0.5em]
+\large\textit{Educational edition --- team bottlenecks, tipping points,\\
+and how to test with pull-request data}}
 \author{Mohsen Haddadi\\
 \small PhD (Physics) · TypeScript/Angular \& Python}
 \date{}
@@ -27,226 +28,230 @@ and interactive companion models}}
 \maketitle
 
 \begin{abstract}
-Artificial intelligence is transforming the modern world at an extraordinary pace.
-Yet technological capability does not automatically translate into human or organizational readiness.
-This educational article asks what happens when technological development accelerates faster than society's capacity to understand, adopt, regulate, and control it.
-It proposes the \textbf{Civilizational Acceleration Gap Hypothesis}, summarized by
-\[
-R(t)=\frac{T(t)}{C(t)},
-\]
-and develops conceptual equations for growth, adoption, bottlenecks, stress, and nonlinear tipping behavior.
+Artificial intelligence can raise the rate at which work is \emph{generated} faster than
+organizations can \emph{validate} it. This educational article develops a measurable
+software-team core---generation $G$, validation $V$, and backlog $W$---then derives a
+testable headline result: AI worsens the overload ratio as adoption rises exactly when
+$g > \eta Q$. Stress that erodes capacity yields an analytic tipping threshold $B_c$.
+A smooth softplus variant produces fold bifurcation and critical slowing down, so
+early-warning indicators follow from the model. The civilizational ratio $R=T/C$ is retained
+only as a closing analogy. Physics (entropy, Landauer, Shannon) is confined to a myth-vs-fact
+sidebar. Interactive lessons and open-source simulations accompany the text.
 \end{abstract}
 
 \begin{tcolorbox}[disclaimer]
-All equations for technological pressure, adaptation capacity, adoption, and systemic stress are \emph{conceptual models}.
-They are not established physical laws, have not been empirically calibrated for civilizational prediction, and must not be read as forecasts.
+All equations are \emph{conceptual teaching models}. They are not calibrated forecasts of
+civilizational collapse. Prefer same-unit team metrics whenever you need empirics.
 \end{tcolorbox}
 
 \tableofcontents
 \newpage
 
-\section{Introduction: A World Moving Faster Than Human Adaptation}
-Civilization has always been shaped by technological change.
-Artificial intelligence may create a different dynamic: systems already assist with programming, data analysis, writing, research, and engineering, while some of those capabilities also contribute to further technological development.
-
-Four forces interact (Figure~\ref{fig:causal}): growing AI capability, expanding computing infrastructure, increasing pressure on human learning, and accelerating competition among organizations and governments.
-They form feedback loops rather than independent trends.
+\section{The gap problem}
+Civilization has always absorbed technological change---but AI can compress the time between
+``capability available'' and ``capability used at scale.'' Four forces interact: AI capability,
+compute infrastructure, human learning pressure, and competition
+(Figure~\ref{fig:causal}).
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.85\textwidth]{../figures/01_causal_loop.pdf}
-\caption{Schematic causal loop of four interacting forces.}
+\includegraphics[width=0.82\textwidth]{../figures/05_causal_loop.pdf}
+\caption{Schematic feedback among four interacting forces.}
 \label{fig:causal}
 \end{figure}
 
-\section{Entropy and the Second Law of Thermodynamics}
-\subsection{What entropy measures}
-Boltzmann's relation connects thermodynamic entropy to the number of microstates:
-\[
-S = k_B \ln \Omega.
-\]
-Calling entropy ``disorder'' is an imperfect shortcut: entropy has a precise physical meaning and cannot be equated directly with political confusion or social instability.
+Prior writers already named the feeling of falling behind: Toffler's \emph{Future Shock},
+Rosa's social acceleration, the technology-governance ``pacing problem'' (e.g.\ Marchant),
+Tainter on complexity and diminishing returns, and Perrow on tightly coupled
+``normal accidents.'' What this article adds is narrower and more operational:
+\begin{enumerate}[leftmargin=*]
+  \item a \textbf{same-unit} team model $(G,V,W)$ that students can estimate from PR data;
+  \item a \textbf{falsifiable inequality} $g>\eta Q$ for when AI adoption worsens overload;
+  \item a \textbf{derived} stress threshold $B_c$ (not an arbitrary $R=1$);
+  \item a \textbf{smooth} tipping mechanism that justifies early-warning indicators.
+\end{enumerate}
 
-\subsection{Open systems}
-Civilization is not thermodynamically isolated. For an open system,
-\[
-\frac{dS}{dt} = \dot S_i + \dot S_e,
-\]
-where internal production $\dot S_i \ge 0$ while exchange $\dot S_e$ may have either sign.
-Applying the second law as a direct theorem of societal breakdown would be a category error.
-
-\section{Technological Acceleration and Physical Constraints}
-Let $T(t)$ denote a dimensionless index of technological pressure. A stylized growth scenario is
-\[
-T(t)=T_0 e^{\alpha t}.
-\]
-This illustrates compounding, not a law that AI will grow exponentially forever.
-
-Landauer's principle gives a theoretical lower bound on heat from irreversible bit erasure:
-\[
-E_{\min}=k_B T_{\mathrm{phys}}\ln 2.
-\]
-Information processing is physical: computation requires materials, energy, and heat management.
-
-\section{The Civilizational Acceleration Gap}
+\section{Software-team model: $G$, $V$, and backlog $W$}
 \begin{tcolorbox}[intuition]
-Think of $T$ as how fast new capabilities arrive, and $C$ as how fast people and institutions can keep up.
-Their ratio $R=T/C$ is the \emph{acceleration gap}.
-\end{tcolorbox}
-
-\begin{center}
-\begin{tabular}{@{}llp{0.55\textwidth}@{}}
-\toprule
-Symbol & Meaning & Plain language \\
-\midrule
-$T(t)$ & Technological pressure & How hard new tech pushes the system \\
-$C(t)$ & Adaptation capacity & How well society can absorb change \\
-$R(t)$ & Acceleration ratio $T/C$ & Pressure relative to capacity \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\[
-R(t)=\frac{T(t)}{C(t)}.
-\]
-If indices are normalized so equality means parity, $R<1$ means headroom, $R=1$ means parity, and $R>1$ means overload \emph{inside the model}.
-$R=1$ is an operational threshold chosen for teaching, not an empirically demonstrated physical critical point for civilization.
-
-\section{AI Adoption}
-\begin{tcolorbox}[intuition]
-Access to tools is not the same as \emph{effective} use. People join at rate $\lambda$ and leave (or lose effective use) at rate $\mu$.
+Keep generation and validation in matching units (pull requests opened vs merged,
+tickets created vs closed, changes shipped vs reviewed). Then $R_{\mathrm{dev}}=G/V=1$
+is meaningful---unlike an abstract civilizational index with arbitrary normalization.
 \end{tcolorbox}
 
 \[
-\frac{dA}{dt}=\lambda(1-A)-\mu A, \qquad A^*=\frac{\lambda}{\lambda+\mu}.
+R_{\mathrm{dev}}=\frac{G}{V},\qquad \frac{dW}{dt}=G-V.
 \]
-
-Quality and safety matter. With reliability index $Q\in[0,1]$ and contribution strength $\eta$,
-\[
-C=C_0\bigl[1+\eta A Q\bigr], \qquad R=\frac{T}{C_0[1+\eta A Q]}.
-\]
-
-\subsection{Developer bottleneck}
-When generation $G$ outruns validation $V$,
-\[
-R_{\mathrm{dev}}=\frac{G}{V}, \qquad \frac{dU}{dt}=\max(0,G-V).
-\]
-Figure~\ref{fig:dev} shows backlog growth when $G>V$.
+When $G>V$, unvalidated work accumulates (Figure~\ref{fig:backlog}).
+Survey context (verified): Stack Overflow 2025 reported $\approx 84\%$ of developers using
+or planning to use AI tools while $\approx 46\%$ actively distrust AI accuracy
+\cite{so2025}; the 2026 survey finds $\approx 83\%$ using at least one AI tool, with trust
+mostly conditional on easy verification \cite{so2026}.
+DORA 2025 describes AI as an \emph{amplifier} of organizational strengths and weaknesses,
+with $\sim 90\%$ of surveyed professionals using AI at work \cite{dora2025}.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.75\textwidth]{../figures/05_dev_backlog.pdf}
-\caption{Unvalidated backlog under a generation/validation mismatch.}
-\label{fig:dev}
+\includegraphics[width=0.75\textwidth]{../figures/01_team_backlog.pdf}
+\caption{Backlog growth when generation exceeds validation.}
+\label{fig:backlog}
 \end{figure}
 
-\section{Unequal Growth Rates and Crossing Time}
-Assume
+\subsection{Headline result: when AI worsens overload}
+Let adoption $A\in[0,1]$ and quality/safety $Q\in[0,1]$ enter linearly:
 \[
-T(t)=T_0 e^{\alpha t}, \qquad C(t)=C_0 e^{\beta t}.
+G=G_0(1+gA),\qquad V=V_0(1+\eta Q A).
 \]
 Then
 \[
-R(t)=\frac{T_0}{C_0}e^{(\alpha-\beta)t}, \qquad
-t_c=\frac{\ln(C_0/T_0)}{\alpha-\beta}
+\frac{G}{V}=\frac{G_0}{V_0}\cdot\frac{1+gA}{1+\eta Q A}.
 \]
-when $T_0<C_0$ and $\alpha>\beta$.
+Differentiating with respect to $A$ yields the sign condition
+\[
+\frac{d}{dA}\Bigl(\frac{G}{V}\Bigr)>0 \iff g > \eta Q.
+\]
+\begin{tcolorbox}[intuition]
+Plain language: if AI boosts \emph{generation} more than it boosts
+\emph{quality-weighted verification}, raising adoption makes overload worse.
+\end{tcolorbox}
 
 \begin{tcolorbox}[example]
-Set $T_0=1$, $C_0=2$, $\alpha=0.30/\mathrm{yr}$, $\beta=0.10/\mathrm{yr}$.
-Then $t_c=\ln 2 / 0.20 \approx 3.47$ years.
-This number illustrates unequal growth inside the assumed model --- it is \textbf{not} a forecast of a civilizational crisis.
+Take $\eta=0.5$, $Q=0.6$ so $\eta Q=0.3$. Any generation boost $g>0.3$ increases
+$R_{\mathrm{dev}}$ as $A$ rises; $g<0.3$ decreases it. Figure~\ref{fig:gv} shades the
+$(g,\eta Q)$ regions.
 \end{tcolorbox}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{../figures/02_gap_crossing.pdf}
-\caption{$T$ vs $C$ with crossing time $t_c$, and the ratio $R(t)$.}
-\label{fig:gap}
+\includegraphics[width=\textwidth]{../figures/02_gv_condition.pdf}
+\caption{Headline map: AI worsens overload precisely when $g>\eta Q$.}
+\label{fig:gv}
 \end{figure}
 
-\section{Accumulated Stress}
+\section{Tipping point from capacity erosion}
+Exceeding capacity need not imply collapse if recovery is strong. Let unresolved stress
+$B$ erode capacity:
 \[
-\frac{dB}{dt}=a\max(0,R-1)-bB, \qquad B^*=\frac{a(R-1)}{b}\ (R>1).
+C=\frac{C_0}{1+\kappa B},\qquad R=R_0(1+\kappa B),\quad R_0=\frac{T}{C_0}<1,
 \]
-Overload can produce a finite elevated stress plateau rather than infinite deterioration (Figure~\ref{fig:stress}).
+and
+\[
+\frac{dB}{dt}=a\max(0,R-1)-bB.
+\]
+When $a\kappa R_0>b$, the critical stress
+\[
+B_c=\frac{a(1-R_0)}{a\kappa R_0-b}
+\]
+separates basins: $B(0)<B_c$ recovers toward $0$; $B(0)>B_c$ runs away
+(Figure~\ref{fig:bc}). This threshold is \emph{derived}, not postulated as $R=1$.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.75\textwidth]{../figures/04_stress_overload.pdf}
-\caption{Linear stress trajectory under fixed overload.}
-\label{fig:stress}
+\includegraphics[width=0.78\textwidth]{../figures/03_erosion_bc.pdf}
+\caption{Recover just below $B_c$; runaway just above.}
+\label{fig:bc}
 \end{figure}
 
-\subsection{Nonlinear stress feedback and tipping points}
-\begin{tcolorbox}[intuition]
-If stress itself weakens recovery --- for example $b(B)=b_0/(1+B/B_c)$ --- then beyond a critical overload the system may lose any finite equilibrium: a genuine tipping point in the model.
-Near the threshold, recovery after a disturbance slows (\emph{critical slowing down}; Scheffer et al., 2009).
+\subsection{Smooth nonlinearity, fold bifurcation, and early warnings}
+The $\max(0,\cdot)$ switch is pedagogically clear but discontinuous: it does not produce
+gradual critical slowing. Replace it with a softplus,
+\[
+\mathrm{softplus}_\varepsilon(x)=\varepsilon\log\bigl(1+e^{x/\varepsilon}\bigr),
+\]
+so
+\[
+\frac{dB}{dt}=a\,\mathrm{softplus}_\varepsilon(R-1)-bB.
+\]
+As a control such as $R_0$ varies, equilibria can collide in a fold (saddle-node).
+Near the fold, recovery after a kick slows; in a noisy Euler--Maruyama simulation,
+rolling variance and lag-1 autocorrelation often rise
+(Figure~\ref{fig:ews})---the early-warning programme of Scheffer et al.~\cite{scheffer}
+now follows from the dynamics rather than being asserted separately.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{../figures/04_smooth_fold_ews.pdf}
+\caption{Fold bifurcation, recovery time, and stochastic early-warning signals.}
+\label{fig:ews}
+\end{figure}
+
+\section{How to test with pull-request and deployment data}
+A practical classroom or team study:
+\begin{enumerate}[leftmargin=*]
+  \item Approximate $G$ by PRs opened per week and $V$ by PRs merged per week.
+  \item Accumulate $W_{t+1}=W_t+(G_t-V_t)$ and plot $R_{\mathrm{dev}}=G/V$.
+  \item Track review lag, reopen rate, and change-failure rate (DORA-style) as stress proxies.
+  \item Estimate whether tools raise $g$ more than $\eta Q$ (generation vs verified quality).
+\end{enumerate}
+The companion app can fetch public GitHub repositories or accept a CSV of
+\texttt{week,opened,merged}. Energy context (verified, IEA April 2026 update): global
+data-centre electricity $\approx 485\,\mathrm{TWh}$ in 2025, rising to $\approx 950\,\mathrm{TWh}$
+by 2030 in the updated central projection \cite{iea2026}.
+
+\section{Closing analogy: $R=T/C$ for civilization}
+After the measurable core, one may still write a conceptual civilizational ratio
+\[
+R(t)=\frac{T(t)}{C(t)}
+\]
+with stylized exponentials and crossing time
+$t_c=\ln(C_0/T_0)/(\alpha-\beta)$ (e.g.\ $T_0=1$, $C_0=2$, $\alpha=0.3$, $\beta=0.1$
+gives $t_c\approx 3.47$ years). Treat this as an \emph{analogy}: $R=1$ is not an
+empirically calibrated civilizational constant (Figure~\ref{fig:analogy}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{../figures/06_gap_analogy.pdf}
+\caption{Civilizational $R=T/C$ as a closing conceptual analogy.}
+\label{fig:analogy}
+\end{figure}
+
+\section{Prior work and contribution}
+Toffler~\cite{toffler} dramatized future shock; Rosa~\cite{rosa} theorized social
+acceleration; Marchant and colleagues discuss the pacing problem in technology
+governance~\cite{marchant}; Tainter~\cite{tainter} links complexity to diminishing returns;
+Perrow~\cite{perrow} analyses normal accidents in tightly coupled systems;
+Scheffer et al.~\cite{scheffer} catalogue early-warning signals for critical transitions.
+This educational article does not replace those programmes. It contributes a
+\textbf{classroom-ready, same-unit pipeline} from PR telemetry to a falsifiable AI-overload
+condition and a derived tipping threshold with a smooth early-warning extension.
+
+\appendix
+\section{What entropy does and doesn't tell us}
+\begin{tcolorbox}[myth]
+\textbf{Myth:} ``Entropy always rises, so society must disorder.''\\
+\textbf{Fact:} Civilization is an open system; entropy can be exported while structure persists.
 \end{tcolorbox}
+\begin{tcolorbox}[myth]
+\textbf{Myth:} ``More AI text means higher Shannon entropy.''\\
+\textbf{Fact:} $H=-\sum p_i\log_2 p_i$ measures uncertainty in a distribution, not page count.
+\end{tcolorbox}
+\begin{tcolorbox}[myth]
+\textbf{Myth:} ``Landauer's $E_{\min}=k_B T\ln 2$ explains data-centre TWh.''\\
+\textbf{Fact:} It is a theoretical lower bound on irreversible bit erasure---real loads are vastly larger.
+\end{tcolorbox}
+Thermodynamics and information theory supply literacy, not a proof of civilizational collapse.
 
-\[
-\frac{dB}{dt}=a\max(0,R-1)-\frac{b_0}{1+B/B_c}B,
-\qquad
-R_{\mathrm{crit}}=1+\frac{b_0 B_c}{a}.
-\]
-An optional capacity-eroding feedback $C=C_0/(1+\kappa B)$ can produce multiple intersections (bistability / hysteresis) suitable for classroom exploration of tipping behavior.
-Figure~\ref{fig:tip} shows the bifurcation of $B^*$ versus $R$ and the rise of recovery time near $R_{\mathrm{crit}}$.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{../figures/06_bifurcation_csd.pdf}
-\caption{Nonlinear recovery: bifurcation diagram and critical slowing down.}
-\label{fig:tip}
-\end{figure}
-
-\section{Positive Feedback in AI Development}
-A schematic positive-feedback model is
-\[
-\frac{dT}{dt}=\alpha T+\gamma T^2,
-\]
-with mathematical blow-up time
-\[
-t^*=\frac{1}{\alpha}\ln\Bigl(1+\frac{\alpha}{\gamma T_0}\Bigr)
-\]
-for $\alpha,\gamma,T_0>0$. That singularity is a property of the equation, not evidence that real computing is unbounded.
-A saturating alternative is logistic growth $\dot T=rT(1-T/K)$ (Figure~\ref{fig:growth}).
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.75\textwidth]{../figures/03_growth_comparison.pdf}
-\caption{Exponential, super-exponential, and logistic growth compared.}
-\label{fig:growth}
-\end{figure}
-
-\section{Information Entropy}
-Shannon entropy
-\[
-H(X)=-\sum_i p_i \log_2 p_i
-\]
-measures uncertainty in a probability distribution --- for example, a reviewer's belief that AI output is correct --- not document volume or social chaos.
-
-\section{Complex Systems and Critical Transitions}
-Scheffer and colleagues (2009) examined early-warning indicators for some critical transitions, including critical slowing down.
-Application to AI-dependent society remains a hypothesis, not a demonstrated diagnostic procedure.
-
-\section{Three Possible Futures}
-\paragraph{Managed acceleration.} Education and institutions improve adaptive capacity alongside technology.
-\paragraph{Recurrent systemic instability.} Capability outruns verification; disruptions propagate without implying total collapse.
-\paragraph{Structural transformation.} Humans set goals and accountability while AI handles more cognitive tasks --- outcomes depend on governance, not capability alone.
-
-\section{Conclusion}
-The defining competition of the AI era may be between the speed at which technology acquires new capabilities and the speed at which civilization learns to use them safely.
-Interactive lessons and reproducible simulations accompanying this paper are available in the open repository; they reuse the same model code that generated the figures.
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{toffler} Toffler, A. (1970). \emph{Future Shock}. Random House.
+\bibitem{rosa} Rosa, H. (2013). \emph{Social Acceleration}. Columbia University Press.
+\bibitem{marchant} Marchant, G.~E., Allenby, B.~R., \& Herkert, J.~R. (Eds.). (2011).
+\emph{The Growing Gap Between Emerging Technologies and Legal--Ethical Oversight}. Springer.
+\bibitem{tainter} Tainter, J.~A. (1988). \emph{The Collapse of Complex Societies}. Cambridge University Press.
+\bibitem{perrow} Perrow, C. (1984/1999). \emph{Normal Accidents}. Princeton University Press.
+\bibitem{scheffer} Scheffer, M. et al. (2009). Early-warning signals for critical transitions.
+\emph{Nature}, 461, 53--59.
+\bibitem{iea2025} International Energy Agency. (2025). \emph{Energy and AI}.
+\url{https://www.iea.org/reports/energy-and-ai}
+\bibitem{iea2026} International Energy Agency. (2026, April). \emph{Key Questions on Energy and AI}.
+\url{https://www.iea.org/reports/key-questions-on-energy-and-ai}
+\bibitem{so2025} Stack Overflow. (2025). Developer Survey: AI.
+\url{https://survey.stackoverflow.co/2025/ai}
+\bibitem{so2026} Stack Overflow. (2026). Developer Survey: AI data.
+\url{https://survey.stackoverflow.co/2026/ai/data}
+\bibitem{dora2025} DORA / Google. (2025). State of AI-assisted Software Development Report.
+\url{https://dora.dev/research/2025/dora-report/}
 \bibitem{boltzmann} Boltzmann, L. (1877).
-\bibitem{shannon} Shannon, C.~E. (1948). \emph{A Mathematical Theory of Communication}.
+\bibitem{shannon} Shannon, C.~E. (1948). A Mathematical Theory of Communication.
 \bibitem{landauer} Landauer, R. (1961). Irreversibility and Heat Generation in the Computing Process.
-\bibitem{prigogine} Prigogine, I. (1975). Dissipative Structures, Dynamics and Entropy.
-\bibitem{scheffer} Scheffer, M. et al. (2009). Early-warning Signals for Critical Transitions. \emph{Nature}, 461, 53--59.
-\bibitem{iea} International Energy Agency. (2025). \emph{Energy and AI}.
-\bibitem{so} Stack Overflow. (2025). Developer Survey: Artificial Intelligence.
-\bibitem{dora} DORA / Google. (2025). State of AI-assisted Software Development Report.
 \end{thebibliography}
 
 \end{document}

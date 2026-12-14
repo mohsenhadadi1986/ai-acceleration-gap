@@ -1,0 +1,30 @@
+id: entropy_myths
+title: "What entropy does and doesn't tell us"
+section: "Physics sidebar"
+order: 7
+intuition: >
+  Thermodynamic entropy and Shannon information are precise concepts. They do
+  not, by themselves, prove civilizational collapse. Civilization is an open
+  system; Landauer's limit is a lower bound on bit erasure, not a bill for GPT
+  training; Shannon H measures distributional uncertainty, not truthfulness or
+  document volume. Keep physics as myth-vs-fact literacy — not the backbone of
+  the social model.
+equation: "S=k_B\\ln\\Omega,\\quad H=-\\sum_i p_i\\log_2 p_i,\\quad E_{\\min}=k_B T\\ln 2"
+notice:
+  - "Myth: 'entropy always rises, so society must disorder.' Fact: open systems can export entropy."
+  - "Myth: 'more AI text means higher Shannon entropy.' Fact: H is about probabilities, not page count."
+  - "Myth: 'Landauer explains data-centre TWh.' Fact: real loads dwarf the theoretical bit-erasure floor."
+what_this_adds: >
+  Prevents category errors while preserving useful physical literacy.
+parameters:
+  - key: p
+    label: P(correct)
+    symbol: p
+    description: Probability an AI answer is judged correct
+    type: float
+    default: 0.7
+    min: 0.0
+    max: 1.0
+    step: 0.01
+endpoint: /api/v1/models/entropy/simulate
+chart: entropy
