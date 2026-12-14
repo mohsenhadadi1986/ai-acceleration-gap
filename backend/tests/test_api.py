@@ -22,6 +22,9 @@ def test_list_models_ordered(client: TestClient) -> None:
     assert ids[0] == "team_bottleneck"
     assert "adoption_overload" in ids
     assert "erosion_tipping" in ids
+    assert body.get("headline_symbols")
+    erosion = next(m for m in body["models"] if m["id"] == "erosion_tipping")
+    assert any(p["key"] == "R_dev0" for p in erosion["parameters"])
 
 
 def test_simulate_headline(client: TestClient) -> None:
@@ -40,7 +43,7 @@ def test_simulate_erosion(client: TestClient) -> None:
         "/api/v1/models/erosion_tipping/simulate",
         json={
             "parameters": {
-                "R0": 0.85,
+                "R_dev0": 0.85,
                 "B0": 1.0,
                 "a": 1.0,
                 "b": 0.35,
@@ -48,6 +51,17 @@ def test_simulate_erosion(client: TestClient) -> None:
                 "t_max": 20,
             }
         },
+    )
+    assert res.status_code == 200
+    body = res.json()["result"]
+    assert "B_c" in body
+    assert body["R_dev0"] == pytest.approx(0.85)
+
+
+def test_simulate_erosion_legacy_R0_alias(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/models/erosion_tipping/simulate",
+        json={"parameters": {"R0": 0.85, "B0": 1.0, "t_max": 15}},
     )
     assert res.status_code == 200
     assert "B_c" in res.json()["result"]
@@ -83,9 +97,61 @@ def test_csv_metrics(client: TestClient) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["W"][-1] == pytest.approx(6.0)
+    assert "measurement_caveats" in body
+    assert "g_etaQ_estimate" in body
+
+
+def test_csv_metrics_optional_columns(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/github/csv-metrics",
+        json={
+            "rows": [
+                {
+                    "week": "2025-W01",
+                    "opened": 10,
+                    "merged": 7,
+                    "open_backlog": 15,
+                    "median_merge_hours": 12.0,
+                    "reopened": 1,
+                    "adoption": 0.2,
+                },
+                {
+                    "week": "2025-W02",
+                    "opened": 14,
+                    "merged": 8,
+                    "open_backlog": 21,
+                    "median_merge_hours": 20.0,
+                    "reopened": 2,
+                    "adoption": 0.6,
+                },
+            ]
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["W"] == [15.0, 21.0]
+    assert body["median_merge_hours"][0] == pytest.approx(12.0)
+    assert body["g_etaQ_estimate"]["g_hat"]
+
+
+def test_example_snapshot(client: TestClient) -> None:
+    res = client.get("/api/v1/github/example-snapshot")
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["weeks"]) >= 20
+    assert body["weeks"][0] == "2026-W26"
+    assert body["source"] == "committed_snapshot"
+    assert "g_etaQ_estimate" in body
 
 
 def test_scenario_seeds(client: TestClient) -> None:
     listed = client.get("/api/v1/scenarios")
     assert listed.status_code == 200
     assert listed.json()["total"] >= 1
+    erosion = [
+        s
+        for s in listed.json()["items"]
+        if s["model_id"] == "erosion_tipping" and s.get("is_seed")
+    ]
+    assert erosion
+    assert "R_dev0" in erosion[0]["parameters"]

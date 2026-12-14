@@ -1,9 +1,10 @@
-# AI Acceleration Gap
+# When AI Generates Faster Than We Can Verify
 
 Educational companion to Mohsen Haddadi’s article  
-**“Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization.”**
+**“When AI Generates Faster Than We Can Verify: Backlog, Overload and Tipping Points”**  
+*(subtitle: a software-team model of generation vs validation, with a closing civilizational analogy).*
 
-**Storyline:** gap problem → software-team model → tipping point → test with PR data.  
+**Storyline:** gap problem → software-team model → tipping on \(R_{\mathrm{dev}}\) → test with PR data → civilizational analogy last.  
 Models are **conceptual teaching tools**, not forecasts.
 
 ---
@@ -41,17 +42,18 @@ G=G_0(1+gA),\quad V=V_0(1+\eta Q A)
 **Plain language:** AI worsens the overload ratio as adoption rises exactly when generation gains outrun quality-weighted verification gains.
 
 Operational core (same units): $R_{\mathrm{dev}}=G/V$, $\mathrm{d}W/\mathrm{d}t=G-V$.  
+Tipping control: $R_{\mathrm{dev0}}=G/V_0$ (eroded validation), **not** civilizational $R_0=T/C_0$.  
 Civilizational $R=T/C$ is a **closing analogy** only.
 
 ---
 
 ## Learning objectives
 
-1. Measure $G$, $V$, backlog $W$ in matching units.  
-2. State and use the condition $g>\eta Q$.  
-3. Derive / explore the erosion tipping threshold $B_c$.  
+1. Measure $G$, $V$, backlog $W$ (open PRs awaiting review) in matching units.  
+2. State and use the condition $g>\eta Q$; estimate $\hat g$ / $\widehat{\eta Q}$ from before/after windows.  
+3. Derive / explore the erosion tipping threshold $B_c$ on $R_{\mathrm{dev0}}$.  
 4. See why a *smooth* tip yields critical slowing / EWS.  
-5. Try the ideas on public GitHub PR weeks or a CSV.  
+5. Try the ideas on public GitHub PR weeks, a CSV, or the committed `fastapi/fastapi` snapshot.  
 6. Keep physics as myth-vs-fact literacy, not the social backbone.
 
 ---
@@ -63,6 +65,7 @@ content/                SSOT lesson prose + parameters (YAML) for app + paper
 src/acceleration_gap/   Shared simulation package
 backend/                Layered FastAPI + Postgres/Alembic + GitHub metrics
 frontend/               React lessons (registry-driven)
+data/examples/          Committed public-repo CSV snapshot (offline demos)
 figures/                Generated plots
 paper/                  Educational LaTeX + PDF
 docker-compose*.yml     Local / dev / prod
@@ -70,7 +73,7 @@ docker-compose*.yml     Local / dev / prod
 
 ---
 
-## Verified data (Round 2)
+## Verified data
 
 | Source | Claim used | URL |
 |--------|------------|-----|
@@ -78,19 +81,20 @@ docker-compose*.yml     Local / dev / prod
 | Stack Overflow 2025 | ~84% use/plan AI; ~46% distrust accuracy | https://survey.stackoverflow.co/2025/ai |
 | Stack Overflow 2026 | ~83% use ≥1 AI tool; trust often conditional | https://survey.stackoverflow.co/2026/ai/data |
 | DORA 2025 | AI as amplifier; ~90% use AI at work | https://dora.dev/research/2025/dora-report/ |
+| fastapi/fastapi snapshot | Weekly opened/merged 2026-W26–W51 (descriptive only) | `data/examples/` |
 
 ---
 
 ## Disclaimer
 
-Conceptual models only — not civilizational forecasts. MIT License — see [LICENSE](LICENSE).
+Conceptual models only — not civilizational forecasts. Merged/week is throughput, not review capacity. MIT License — see [LICENSE](LICENSE).
 
 ## Citation
 
 ```bibtex
-@article{haddadi_ai_acceleration_gap,
+@article{haddadi_ai_verification_gap,
   author  = {Haddadi, Mohsen},
-  title   = {Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization},
+  title   = {When AI Generates Faster Than We Can Verify: Backlog, Overload and Tipping Points},
   year    = {2026},
   note    = {Educational repository: https://github.com/mohsenhadadi1986/ai-acceleration-gap}
 }

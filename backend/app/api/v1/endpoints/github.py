@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.services.github_metrics import (
     GitHubMetricsError,
     fetch_pr_metrics,
+    load_example_snapshot,
     metrics_from_csv_rows,
 )
 
@@ -19,7 +20,17 @@ router = APIRouter(prefix="/github", tags=["github"])
 class CsvMetricsBody(BaseModel):
     rows: list[dict[str, Any]] = Field(
         ...,
-        examples=[[{"week": "2025-W01", "opened": 12, "merged": 9}]],
+        examples=[
+            [
+                {
+                    "week": "2025-W01",
+                    "opened": 12,
+                    "merged": 9,
+                    "open_backlog": 20,
+                    "median_merge_hours": 18.5,
+                }
+            ]
+        ],
     )
 
 
@@ -34,6 +45,17 @@ def pr_metrics(
 ) -> dict[str, Any]:
     try:
         return fetch_pr_metrics(owner, repo, max_pages=max_pages)
+    except GitHubMetricsError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@router.get(
+    "/example-snapshot",
+    summary="Load committed fastapi/fastapi weekly CSV snapshot (offline)",
+)
+def example_snapshot() -> dict[str, Any]:
+    try:
+        return load_example_snapshot()
     except GitHubMetricsError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
@@ -54,9 +76,16 @@ def csv_metrics(body: CsvMetricsBody) -> dict[str, Any]:
     return metrics_from_csv_rows(body.rows)
 
 
+def _optional_float(row: dict[str, str], key: str) -> float | None:
+    raw = row.get(key)
+    if raw is None or str(raw).strip() == "":
+        return None
+    return float(raw)
+
+
 @router.post(
     "/csv-file",
-    summary="Upload a CSV file with week,opened,merged columns",
+    summary="Upload a CSV file with week,opened,merged (+ optional) columns",
 )
 async def csv_file(file: UploadFile = File(...)) -> dict[str, Any]:
     import csv
@@ -75,11 +104,14 @@ async def csv_file(file: UploadFile = File(...)) -> dict[str, Any]:
                 status_code=400,
                 detail="CSV must include week,opened,merged headers",
             )
-        normalized.append(
-            {
-                "week": lower["week"],
-                "opened": float(lower["opened"]),
-                "merged": float(lower["merged"]),
-            }
-        )
+        item: dict[str, Any] = {
+            "week": lower["week"],
+            "opened": float(lower["opened"]),
+            "merged": float(lower["merged"]),
+        }
+        for opt in ("open_backlog", "median_merge_hours", "reopened", "adoption"):
+            val = _optional_float(lower, opt)
+            if val is not None:
+                item[opt] = val
+        normalized.append(item)
     return metrics_from_csv_rows(normalized)

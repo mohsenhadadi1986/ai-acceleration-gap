@@ -11,15 +11,14 @@
   intuition/.style={colback=green!3,colframe=green!40!black,title=Intuition},
   example/.style={colback=blue!3,colframe=blue!40!black,title=Worked example},
   disclaimer/.style={colback=red!3,colframe=red!40!black,title=Disclaimer},
-  myth/.style={colback=gray!5,colframe=gray!50!black,title=Myth vs fact}
+  myth/.style={colback=gray!5,colframe=gray!50!black,title=Myth vs fact},
+  caveat/.style={colback=orange!4,colframe=orange!50!black,title=Measurement caveat}
 }
 
-\title{Artificial Intelligence Acceleration and\\
-the Critical Threshold of Human Civilization\\
-\large Technological Growth, Human Adaptation,\\
-and the Risk of Systemic Instability\\[0.5em]
-\large\textit{Educational edition --- team bottlenecks, tipping points,\\
-and how to test with pull-request data}}
+\title{When AI Generates Faster Than We Can Verify:\\
+Backlog, Overload and Tipping Points\\[0.4em]
+\large A software-team model of generation vs validation,\\
+with a closing civilizational analogy}
 \author{Mohsen Haddadi\\
 \small PhD (Physics) · TypeScript/Angular \& Python}
 \date{}
@@ -28,35 +27,45 @@ and how to test with pull-request data}}
 \maketitle
 
 \begin{abstract}
-Artificial intelligence can raise the rate at which work is \emph{generated} faster than
-organizations can \emph{validate} it. This educational article develops a measurable
-software-team core---generation $G$, validation $V$, and backlog $W$---then derives a
-testable headline result: AI worsens the overload ratio as adoption rises exactly when
-$g > \eta Q$. Stress that erodes capacity yields an analytic tipping threshold $B_c$.
-A smooth softplus variant produces fold bifurcation and critical slowing down, so
+Artificial intelligence can raise the rate at which software work is \emph{generated}
+faster than organizations can \emph{validate} it. This educational article develops a
+measurable software-team core---generation $G$, validation $V$, and backlog $W$---then
+derives a testable headline: AI worsens the overload ratio as adoption rises exactly when
+$g > \eta Q$. Stress that erodes \emph{validation capacity} yields an analytic tipping
+threshold $B_c$ on the same $R_{\mathrm{dev}}$ chain. A smooth softplus variant produces
+fold bifurcation and critical slowing down controlled by $R_{\mathrm{dev0}}=G/V_0$, so
 early-warning indicators follow from the model. The civilizational ratio $R=T/C$ is retained
 only as a closing analogy. Physics (entropy, Landauer, Shannon) is confined to a myth-vs-fact
-sidebar. Interactive lessons and open-source simulations accompany the text.
+sidebar. Interactive lessons, a committed public-repo CSV snapshot, and open-source
+simulations accompany the text.
 \end{abstract}
 
 \begin{tcolorbox}[disclaimer]
 All equations are \emph{conceptual teaching models}. They are not calibrated forecasts of
 civilizational collapse. Prefer same-unit team metrics whenever you need empirics.
+Merged pull requests per week measure \emph{throughput}, not unused review capacity.
 \end{tcolorbox}
 
 \tableofcontents
 \newpage
 
 \section{The gap problem}
-Civilization has always absorbed technological change---but AI can compress the time between
-``capability available'' and ``capability used at scale.'' Four forces interact: AI capability,
-compute infrastructure, human learning pressure, and competition
-(Figure~\ref{fig:causal}).
+Organizations have always absorbed technological change---but AI can compress the time between
+``capability available'' and ``capability used at scale'' inside software teams. Four forces
+interact; each maps onto a parameter of the model developed below
+(Figure~\ref{fig:causal}):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{AI capability} $\rightarrow$ generation boost $g$;
+  \item \textbf{Compute / tooling infrastructure} $\rightarrow$ baseline generation $G_0$;
+  \item \textbf{Human learning and review practice} $\rightarrow$ validation boost $\eta$ and quality $Q$;
+  \item \textbf{Competition / urgency} $\rightarrow$ effective adoption $A$.
+\end{itemize}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.82\textwidth]{../figures/05_causal_loop.pdf}
-\caption{Schematic feedback among four interacting forces.}
+\includegraphics[width=0.88\textwidth]{../figures/05_causal_loop.pdf}
+\caption{Four interacting forces mapped onto model parameters
+$(g,G_0,\eta,Q,A)$ that enter the headline condition $g>\eta Q$.}
 \label{fig:causal}
 \end{figure}
 
@@ -67,7 +76,7 @@ Tainter on complexity and diminishing returns, and Perrow on tightly coupled
 \begin{enumerate}[leftmargin=*]
   \item a \textbf{same-unit} team model $(G,V,W)$ that students can estimate from PR data;
   \item a \textbf{falsifiable inequality} $g>\eta Q$ for when AI adoption worsens overload;
-  \item a \textbf{derived} stress threshold $B_c$ (not an arbitrary $R=1$);
+  \item a \textbf{derived} stress threshold $B_c$ on $R_{\mathrm{dev}}$ (not an abstract $R=T/C_0$);
   \item a \textbf{smooth} tipping mechanism that justifies early-warning indicators.
 \end{enumerate}
 
@@ -127,27 +136,35 @@ $(g,\eta Q)$ regions.
 \label{fig:gv}
 \end{figure}
 
-\section{Tipping point from capacity erosion}
-Exceeding capacity need not imply collapse if recovery is strong. Let unresolved stress
-$B$ erode capacity:
+\section{Tipping point from eroded validation capacity}
+Exceeding capacity need not imply collapse if recovery is strong. Stay on the
+\emph{software-team} chain: let unresolved stress $B$ erode \textbf{validation capacity}
+(not an abstract civilizational $C$),
 \[
-C=\frac{C_0}{1+\kappa B},\qquad R=R_0(1+\kappa B),\quad R_0=\frac{T}{C_0}<1,
+V=\frac{V_0}{1+\kappa B}.
+\]
+With generation $G$ held fixed on the tipping timescale,
+\[
+R_{\mathrm{dev}}=\frac{G}{V}=R_{\mathrm{dev0}}(1+\kappa B),\qquad
+R_{\mathrm{dev0}}=\frac{G}{V_0}<1,
 \]
 and
 \[
-\frac{dB}{dt}=a\max(0,R-1)-bB.
+\frac{dB}{dt}=a\max(0,R_{\mathrm{dev}}-1)-bB.
 \]
-When $a\kappa R_0>b$, the critical stress
+When $a\kappa R_{\mathrm{dev0}}>b$, the critical stress
 \[
-B_c=\frac{a(1-R_0)}{a\kappa R_0-b}
+B_c=\frac{a(1-R_{\mathrm{dev0}})}{a\kappa R_{\mathrm{dev0}}-b}
 \]
 separates basins: $B(0)<B_c$ recovers toward $0$; $B(0)>B_c$ runs away
-(Figure~\ref{fig:bc}). This threshold is \emph{derived}, not postulated as $R=1$.
+(Figure~\ref{fig:bc}). This threshold is \emph{derived} from $R_{\mathrm{dev}}$, not
+postulated via a civilizational $R_0=T/C_0$.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.78\textwidth]{../figures/03_erosion_bc.pdf}
-\caption{Recover just below $B_c$; runaway just above.}
+\caption{Recover just below $B_c$; runaway just above
+(control parameter $R_{\mathrm{dev0}}$).}
 \label{fig:bc}
 \end{figure}
 
@@ -159,9 +176,9 @@ gradual critical slowing. Replace it with a softplus,
 \]
 so
 \[
-\frac{dB}{dt}=a\,\mathrm{softplus}_\varepsilon(R-1)-bB.
+\frac{dB}{dt}=a\,\mathrm{softplus}_\varepsilon(R_{\mathrm{dev}}-1)-bB.
 \]
-As a control such as $R_0$ varies, equilibria can collide in a fold (saddle-node).
+As the control $R_{\mathrm{dev0}}$ varies, equilibria can collide in a fold (saddle-node).
 Near the fold, recovery after a kick slows; in a noisy Euler--Maruyama simulation,
 rolling variance and lag-1 autocorrelation often rise
 (Figure~\ref{fig:ews})---the early-warning programme of Scheffer et al.~\cite{scheffer}
@@ -170,22 +187,77 @@ now follows from the dynamics rather than being asserted separately.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\textwidth]{../figures/04_smooth_fold_ews.pdf}
-\caption{Fold bifurcation, recovery time, and stochastic early-warning signals.}
+\caption{Fold bifurcation, recovery time, and stochastic early-warning signals,
+all controlled by $R_{\mathrm{dev0}}$.}
 \label{fig:ews}
 \end{figure}
 
 \section{How to test with pull-request and deployment data}
+\begin{tcolorbox}[caveat]
+\textbf{Merged $\neq$ capacity.} Pull requests merged per week are \emph{throughput}.
+Long-run merges cannot exceed opens, so $V\le G$ on average even when reviewers are idle.
+Do not read $V$ as ``how much review capacity we have left.'' Prefer defining backlog
+$W$ as the count of \emph{open PRs awaiting review}. Median hours from open to merge
+(and, when available, time to first review) are capacity-strain / latency proxies.
+\end{tcolorbox}
+
 A practical classroom or team study:
 \begin{enumerate}[leftmargin=*]
-  \item Approximate $G$ by PRs opened per week and $V$ by PRs merged per week.
-  \item Accumulate $W_{t+1}=W_t+(G_t-V_t)$ and plot $R_{\mathrm{dev}}=G/V$.
-  \item Track review lag, reopen rate, and change-failure rate (DORA-style) as stress proxies.
-  \item Estimate whether tools raise $g$ more than $\eta Q$ (generation vs verified quality).
+  \item Approximate $G$ by PRs opened per week and $V$ by PRs merged per week
+        (throughput, with the caveat above).
+  \item Set $W$ to open PRs awaiting review; if only flows are available, use
+        $W_{t+1}=W_t+(G_t-V_t)$ as a proxy and say so.
+  \item Track median open$\to$merge latency (and reopen / change-failure rates) as stress proxies.
+  \item Estimate $g$ and $\eta Q$ from before/after windows (next subsection).
 \end{enumerate}
-The companion app can fetch public GitHub repositories or accept a CSV of
-\texttt{week,opened,merged}. Energy context (verified, IEA April 2026 update): global
+The companion app can fetch public GitHub repositories, accept a CSV of
+\texttt{week,opened,merged} (optional \texttt{open\_backlog}, \texttt{median\_merge\_hours},
+\texttt{reopened}, \texttt{adoption}), or load a committed snapshot.
+Energy context (verified, IEA April 2026 update): global
 data-centre electricity $\approx 485\,\mathrm{TWh}$ in 2025, rising to $\approx 950\,\mathrm{TWh}$
 by 2030 in the updated central projection \cite{iea2026}.
+
+\subsection{Estimating $g$ and $\eta Q$ from data}
+Compare a before-AI (or low-adoption) window with an after-AI (or higher-adoption) window.
+Let $\Delta A=A_{\mathrm{after}}-A_{\mathrm{before}}>0$. With
+$G=G_0(1+gA)$ and a quality-weighted validation throughput
+$V_q$ (e.g.\ merged minus reverted/reopened, or change-failure-adjusted),
+\[
+\hat g \approx \frac{G_{\mathrm{after}}/G_{\mathrm{before}}-1}{\Delta A},\qquad
+\widehat{\eta Q}\approx \frac{V_{q,\mathrm{after}}/V_{q,\mathrm{before}}-1}{\Delta A}.
+\]
+Then $\hat g>\widehat{\eta Q}$ is the empirical counterpart of the headline condition.
+\begin{tcolorbox}[example]
+Suppose before AI: $G=10$, $V_q=9$ PRs/week at $A\approx 0.2$; after: $G=16$, $V_q=11$
+at $A\approx 0.7$. Then $\Delta A=0.5$,
+$\hat g=(16/10-1)/0.5=1.2$, $\widehat{\eta Q}=(11/9-1)/0.5\approx 0.44$,
+so $\hat g>\widehat{\eta Q}$ --- suggestive that adoption worsened overload.
+Caveats: $\Delta A$ is often guessed; confounders (hiring, releases) are uncontrolled;
+$V_q$ needs quality adjustments when available.
+\end{tcolorbox}
+The companion backend implements this two-window estimator (with explicit caveats) on
+uploaded or fetched weekly series.
+
+\subsection{Worked public-repo snapshot: \texttt{fastapi/fastapi}}
+For reproducibility offline we commit a CSV snapshot of weekly PR opened/merged counts for
+the public repository \texttt{fastapi/fastapi}, ISO weeks \textbf{2026-W26} through
+\textbf{2026-W51}, collected 2026-12-14 via the GitHub REST API
+(\texttt{data/examples/fastapi\_fastapi\_weekly.csv}).
+Figure~\ref{fig:fastapi} plots $G$, $V$, the within-window open-backlog proxy $W$, and
+$R_{\mathrm{dev}}$.
+\begin{tcolorbox}[disclaimer]
+This is \emph{descriptive} telemetry. Adoption $A$ is unknown for this public repo, so we
+make \textbf{no causal claim about AI}. Truncated history means the backlog series starts
+at zero in week 2026-W26 and is relative to that window. Merged counts remain throughput.
+\end{tcolorbox}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/07_fastapi_example.pdf}
+\caption{Committed \texttt{fastapi/fastapi} weekly snapshot:
+flows, backlog proxy, and $R_{\mathrm{dev}}$ (no causal AI claim).}
+\label{fig:fastapi}
+\end{figure}
 
 \section{Closing analogy: $R=T/C$ for civilization}
 After the measurable core, one may still write a conceptual civilizational ratio
@@ -196,6 +268,8 @@ with stylized exponentials and crossing time
 $t_c=\ln(C_0/T_0)/(\alpha-\beta)$ (e.g.\ $T_0=1$, $C_0=2$, $\alpha=0.3$, $\beta=0.1$
 gives $t_c\approx 3.47$ years). Treat this as an \emph{analogy}: $R=1$ is not an
 empirically calibrated civilizational constant (Figure~\ref{fig:analogy}).
+It is \emph{not} the control parameter of the tipping section---that role belongs to
+$R_{\mathrm{dev0}}=G/V_0$.
 
 \begin{figure}[ht]
 \centering
@@ -212,7 +286,8 @@ Perrow~\cite{perrow} analyses normal accidents in tightly coupled systems;
 Scheffer et al.~\cite{scheffer} catalogue early-warning signals for critical transitions.
 This educational article does not replace those programmes. It contributes a
 \textbf{classroom-ready, same-unit pipeline} from PR telemetry to a falsifiable AI-overload
-condition and a derived tipping threshold with a smooth early-warning extension.
+condition and a derived tipping threshold on $R_{\mathrm{dev}}$ with a smooth early-warning
+extension.
 
 \appendix
 \section{What entropy does and doesn't tell us}
@@ -249,6 +324,8 @@ Thermodynamics and information theory supply literacy, not a proof of civilizati
 \url{https://survey.stackoverflow.co/2026/ai/data}
 \bibitem{dora2025} DORA / Google. (2025). State of AI-assisted Software Development Report.
 \url{https://dora.dev/research/2025/dora-report/}
+\bibitem{fastapi} FastAPI project. (2026). Public repository snapshot used in Section~4.
+\url{https://github.com/fastapi/fastapi}
 \bibitem{boltzmann} Boltzmann, L. (1877).
 \bibitem{shannon} Shannon, C.~E. (1948). A Mathematical Theory of Communication.
 \bibitem{landauer} Landauer, R. (1961). Irreversibility and Heat Generation in the Computing Process.

@@ -15,14 +15,14 @@ export function HomePage({ models, disclaimer, headlineSymbols }: Props) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1 className="brand-hero">AI Acceleration Gap</h1>
+          <h1 className="brand-hero">When AI Generates Faster Than We Can Verify</h1>
           <p className="hero-subhead">
-            From team bottlenecks to tipping points — measurable first
+            Backlog, overload and tipping points — with a closing civilizational analogy
           </p>
           <p className="lede">
             Start with pull-request generation vs validation, learn when AI worsens
-            overload (<em>g &gt; ηQ</em>), explore a derived stress threshold, then
-            test the ideas on a public repository.
+            overload (<em>g &gt; ηQ</em>), explore a derived stress threshold on{' '}
+            <em>R_dev</em>, then test the ideas on a public repository.
           </p>
         </div>
         <div className="hero-visual" aria-hidden="true" />

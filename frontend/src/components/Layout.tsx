@@ -10,7 +10,7 @@ function navLabel(title: string): string {
   const short: Record<string, string> = {
     'The software-team bottleneck': 'Bottleneck',
     'When AI worsens overload: g > ηQ': 'g > ηQ',
-    'Stress erodes capacity — the tipping threshold B_c': 'B_c tipping',
+    'Stress erodes validation — tipping threshold B_c': 'B_c tipping',
     'Smooth tipping & early-warning signals': 'EWS',
     'Test it on your team': 'Test team',
     'Civilizational analogy: R = T/C': 'Analogy',
@@ -43,9 +43,11 @@ export function Layout({ models }: Props) {
         <div className="site-header__inner">
           <div className="brand-block">
             <Link to="/" className="brand" onClick={closeNav}>
-              AI Acceleration Gap
+              When AI Outpaces Verification
             </Link>
-            <p className="tagline">Educational explorer · intuition before math</p>
+            <p className="tagline">
+              Backlog, overload & tipping points · civilizational analogy at the end
+            </p>
           </div>
 
           <button
@@ -85,7 +87,7 @@ export function Layout({ models }: Props) {
           Models are conceptual teaching tools, not forecasts. Based on Mohsen Haddadi&apos;s
           article{' '}
           <em>
-            Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization
+            When AI Generates Faster Than We Can Verify: Backlog, Overload and Tipping Points
           </em>
           .
         </p>

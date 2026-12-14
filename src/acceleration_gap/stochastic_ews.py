@@ -4,9 +4,10 @@ Euler–Maruyama discretization of
 
     dB = f(B) dt + σ dW
 
-where f is the smooth tipping drift. Rolling variance and lag-1
-autocorrelation are computed on a trailing window — classic indicators
-that often rise as a fold bifurcation is approached (Scheffer et al. 2009).
+where f is the smooth tipping drift controlled by R_dev0. Rolling variance
+and lag-1 autocorrelation are computed on a trailing window — classic
+indicators that often rise as a fold bifurcation is approached
+(Scheffer et al. 2009).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import NDArray
 
+from .erosion import _resolve_R_dev0
 from .smooth_tipping import smooth_rhs
 
 
@@ -21,7 +23,8 @@ def euler_maruyama(
     t: NDArray[np.floating],
     B0: float,
     *,
-    R0: float = 0.9,
+    R_dev0: float | None = None,
+    R0: float | None = None,
     a: float = 1.0,
     b: float = 0.45,
     kappa: float = 0.55,
@@ -30,12 +33,13 @@ def euler_maruyama(
     seed: int | None = 42,
 ) -> NDArray[np.floating]:
     """Simulate one noisy trajectory on time grid t."""
+    r0 = _resolve_R_dev0(R_dev0, R0)
     rng = np.random.default_rng(seed)
     B = np.empty_like(t, dtype=float)
     B[0] = max(0.0, B0)
     for i in range(len(t) - 1):
         dt = float(t[i + 1] - t[i])
-        drift = smooth_rhs(B[i], R0=R0, a=a, b=b, kappa=kappa, eps=eps)
+        drift = smooth_rhs(B[i], R_dev0=r0, a=a, b=b, kappa=kappa, eps=eps)
         noise = sigma * np.sqrt(max(dt, 0.0)) * rng.normal()
         B[i + 1] = max(0.0, B[i] + drift * dt + noise)
     return B
@@ -77,6 +81,8 @@ def early_warning_run(
     t_max: float = 80.0,
     n: int = 800,
     B0: float = 0.2,
+    R_dev0_start: float | None = None,
+    R_dev0_end: float | None = None,
     R0_start: float = 0.82,
     R0_end: float = 0.96,
     a: float = 1.0,
@@ -87,16 +93,18 @@ def early_warning_run(
     window: int = 80,
     seed: int | None = 7,
 ) -> dict[str, NDArray[np.floating] | float]:
-    """Ramp R₀ slowly while recording B(t), variance, and lag-1 ACF."""
+    """Ramp R_dev0 slowly while recording B(t), variance, and lag-1 ACF."""
+    start = float(R_dev0_start if R_dev0_start is not None else R0_start)
+    end = float(R_dev0_end if R_dev0_end is not None else R0_end)
     t = np.linspace(0.0, t_max, n)
-    R0_path = np.linspace(R0_start, R0_end, n)
+    R_path = np.linspace(start, end, n)
     rng = np.random.default_rng(seed)
     B = np.empty(n, dtype=float)
     B[0] = max(0.0, B0)
     for i in range(n - 1):
         dt = float(t[i + 1] - t[i])
         drift = smooth_rhs(
-            B[i], R0=float(R0_path[i]), a=a, b=b, kappa=kappa, eps=eps
+            B[i], R_dev0=float(R_path[i]), a=a, b=b, kappa=kappa, eps=eps
         )
         noise = sigma * np.sqrt(max(dt, 0.0)) * rng.normal()
         B[i + 1] = max(0.0, B[i] + drift * dt + noise)
@@ -105,7 +113,8 @@ def early_warning_run(
     return {
         "t": t,
         "B": B,
-        "R0": R0_path,
+        "R_dev0": R_path,
+        "R0": R_path,
         "variance": var,
         "acf1": acf,
         "window": float(window),

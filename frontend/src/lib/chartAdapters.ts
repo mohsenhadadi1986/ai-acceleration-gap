@@ -117,7 +117,7 @@ export function buildChartConfig(
       return {
         data,
         xKey: 't',
-        xLabel: 'time (R₀ ramping)',
+        xLabel: 'time (R_dev0 ramping)',
         yLabel: 'B / EWS',
         series: [
           { key: 'B', label: 'B(t) noisy', color: COLORS.B },
@@ -168,23 +168,40 @@ export function buildChartConfig(
     case 'test_your_team': {
       const weeks = raw.weeks as string[]
       if (!weeks?.length) return null
+      const lat = (raw.median_merge_hours as Array<number | null> | undefined) || []
       const data = weeks.map((_w, i) => ({
         t: i,
         G: (raw.G as number[])[i],
         V: (raw.V as number[])[i],
         W: (raw.W as number[])[i],
+        latency: lat[i] ?? null,
       }))
+      const est = raw.g_etaQ_estimate as
+        | { worked_example?: string; error?: string }
+        | undefined
+      const series: ChartSeries[] = [
+        { key: 'G', label: 'Opened≈G', color: COLORS.G },
+        { key: 'V', label: 'Merged≈V (throughput)', color: COLORS.V },
+        { key: 'W', label: 'Backlog W', color: COLORS.W },
+      ]
+      if (lat.some((v) => v != null)) {
+        series.push({
+          key: 'latency',
+          label: 'Median merge hours',
+          color: COLORS.acf,
+        })
+      }
       return {
         data,
         xKey: 't',
         xLabel: 'week index',
-        yLabel: 'PRs / backlog',
-        series: [
-          { key: 'G', label: 'Opened≈G', color: COLORS.G },
-          { key: 'V', label: 'Merged≈V', color: COLORS.V },
-          { key: 'W', label: 'Backlog W', color: COLORS.W },
-        ],
-        footer: (raw.disclaimer as string) || undefined,
+        yLabel: 'PRs / hours',
+        series,
+        footer:
+          est?.worked_example ||
+          est?.error ||
+          (raw.disclaimer as string) ||
+          undefined,
       }
     }
     default:

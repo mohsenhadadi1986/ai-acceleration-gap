@@ -11,6 +11,7 @@ equation: "R_{\\mathrm{dev}}=\\frac{G}{V},\\qquad \\frac{dW}{dt}=G-V"
 notice:
   - "When G > V the backlog W grows linearly — more generation alone is not more delivery."
   - "Keep G and V in matching units so R_dev = 1 is meaningful."
+  - "Merged/week is throughput, not spare review capacity — long-run V cannot exceed G."
 what_this_adds: >
   A same-unit operational core that students and teams can measure from PR and
   deployment data, before any civilizational analogy.

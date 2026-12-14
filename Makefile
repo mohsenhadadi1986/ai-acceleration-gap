@@ -12,8 +12,9 @@ figures:
 
 pdf: figures
 	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+	cp paper/main.pdf paper/When_AI_Generates_Faster_Than_We_Can_Verify.pdf
 	cp paper/main.pdf paper/AI_Acceleration_and_Civilizational_Stability.pdf
-	@echo "PDF: paper/AI_Acceleration_and_Civilizational_Stability.pdf"
+	@echo "PDF: paper/When_AI_Generates_Faster_Than_We_Can_Verify.pdf"
 
 paper: pdf
 

@@ -5,7 +5,9 @@ order: 2
 intuition: >
   Let AI adoption raise both generation and validation — but not necessarily by the
   same amount. If the generation boost outruns the quality-weighted validation boost,
-  raising adoption makes the overload ratio worse. That rule is g > ηQ.
+  raising adoption makes the overload ratio worse. That rule is g > ηQ. The four forces
+  map here: AI capability → g, compute/tooling → G₀, learning/review practice → η and Q,
+  competition/urgency → adoption A.
 equation: "G=G_0(1+gA),\\; V=V_0(1+\\eta Q A),\\quad \\frac{d}{dA}\\Bigl(\\frac{G}{V}\\Bigr)>0 \\iff g>\\eta Q"
 notice:
   - "Slide g above ηQ and the map turns 'worsens' — that is the headline condition."

@@ -1,11 +1,11 @@
-title: "AI Acceleration Gap"
-subtitle: "Technological Growth, Human Adaptation, and Systemic Instability"
-paper_title: "Artificial Intelligence Acceleration and the Critical Threshold of Human Civilization"
-paper_subtitle: "Technological Growth, Human Adaptation, and the Risk of Systemic Instability"
+title: "When AI Generates Faster Than We Can Verify"
+subtitle: "Backlog, Overload and Tipping Points — with a closing civilizational analogy"
+paper_title: "When AI Generates Faster Than We Can Verify: Backlog, Overload and Tipping Points"
+paper_subtitle: "A software-team model of generation vs validation, with a closing civilizational analogy"
 disclaimer: >
   All models are conceptual teaching tools for education — not empirical forecasts
   of civilizational outcomes. They must be tested with operational data before
-  drawing predictive conclusions.
+  drawing predictive conclusions. Merged/week is throughput, not review capacity.
 citation_note: "Mohsen Haddadi — educational companion repository"
 verified_data:
   iea_2026:
@@ -20,6 +20,9 @@ verified_data:
   dora_2025:
     statement: "AI is an amplifier of organizational strengths and weaknesses; ~90% of surveyed professionals use AI at work (DORA 2025 State of AI-assisted Software Development)."
     url: "https://dora.dev/research/2025/dora-report/"
+  fastapi_snapshot:
+    statement: "Committed weekly PR snapshot for fastapi/fastapi, ISO weeks 2026-W26–2026-W51 (opened/merged/open_backlog/median_merge_hours)."
+    url: "https://github.com/fastapi/fastapi"
 lesson_order:
   - team_bottleneck
   - adoption_overload
