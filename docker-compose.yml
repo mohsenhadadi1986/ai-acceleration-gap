@@ -30,6 +30,9 @@ services:
       start_period: 5s
 
   backend:
+    # Stable DNS name for frontend/nginx.conf (same as production).
+    # Avoids relying on the short alias `backend`, which collides on shared networks.
+    container_name: gap-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
