@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import type { ModelSpec } from '../types/api'
+import { paperPdfHref, RESEARCH_HUB_URL } from '../config'
 
 interface Props {
   models: ModelSpec[]
@@ -23,6 +24,7 @@ function navLabel(title: string): string {
 export function Layout({ models }: Props) {
   const sections = [...new Set(models.map((m) => m.section))]
   const [navOpen, setNavOpen] = useState(false)
+  const pdfHref = paperPdfHref()
 
   // Close the mobile drawer after in-page navigation / resize to desktop
   useEffect(() => {
@@ -74,6 +76,9 @@ export function Layout({ models }: Props) {
                 {navLabel(m.title)}
               </a>
             ))}
+            <a href={pdfHref} onClick={closeNav}>
+              Download PDF
+            </a>
           </nav>
         </div>
       </header>
@@ -89,9 +94,14 @@ export function Layout({ models }: Props) {
           <em>
             When AI Generates Faster Than We Can Verify: Backlog, Overload and Tipping Points
           </em>
-          .
+          .{' '}
+          <a href={pdfHref}>Download PDF</a>
         </p>
         <p className="muted">
+          <a href={RESEARCH_HUB_URL} rel="noreferrer">
+            ← Research
+          </a>
+          {' · '}
           Sections: {sections.join(' · ')} · MIT License ·{' '}
           <a href="https://ai-eos.it" rel="noreferrer" target="_blank">
             ai-eos.it

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
+from app.core.config import get_settings
 from app.schemas.scenario import ScenarioCreate, ScenarioList, ScenarioRead, ScenarioUpdate
 from app.services.scenario import ScenarioService
 
@@ -16,6 +17,17 @@ router = APIRouter(prefix="/scenarios", tags=["scenarios"])
 
 def _service(db: Session = Depends(get_db)) -> ScenarioService:
     return ScenarioService(db)
+
+
+def _require_writes() -> None:
+    if not get_settings().scenario_writes_allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "This deployment is read-only: paper presets can be loaded, "
+                "but saving or deleting scenarios is disabled."
+            ),
+        )
 
 
 @router.post(
@@ -28,6 +40,7 @@ def create_scenario(
     body: ScenarioCreate,
     service: ScenarioService = Depends(_service),
 ) -> ScenarioRead:
+    _require_writes()
     return service.create(body)
 
 
@@ -68,6 +81,7 @@ def update_scenario(
     body: ScenarioUpdate,
     service: ScenarioService = Depends(_service),
 ) -> ScenarioRead:
+    _require_writes()
     return service.update(scenario_id, body)
 
 
@@ -80,4 +94,5 @@ def delete_scenario(
     scenario_id: uuid.UUID,
     service: ScenarioService = Depends(_service),
 ) -> None:
+    _require_writes()
     service.delete(scenario_id)

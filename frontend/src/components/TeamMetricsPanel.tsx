@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { API_BASE_URL } from '../config'
+import { useAppConfig } from '../hooks/useAppConfig'
 
 interface Props {
   onResult: (data: Record<string, unknown>) => void
@@ -8,6 +9,8 @@ interface Props {
 
 /** Fetch GitHub PR metrics, CSV, or committed snapshot for the team lesson. */
 export function TeamMetricsPanel({ onResult }: Props) {
+  const { config } = useAppConfig()
+  const liveOk = config.allow_github_live_fetch
   const [owner, setOwner] = useState('fastapi')
   const [repo, setRepo] = useState('fastapi')
   const [status, setStatus] = useState<string | null>(null)
@@ -103,23 +106,29 @@ export function TeamMetricsPanel({ onResult }: Props) {
         <code>reopened</code>, <code>adoption</code>. Prefer W = open PRs awaiting
         review. Optional <code>GITHUB_TOKEN</code> raises rate limits.
       </p>
-      <form className="scenario-form" onSubmit={loadGithub}>
-        <input
-          value={owner}
-          onChange={(e) => setOwner(e.target.value)}
-          placeholder="owner"
-          aria-label="GitHub owner"
-        />
-        <input
-          value={repo}
-          onChange={(e) => setRepo(e.target.value)}
-          placeholder="repo"
-          aria-label="GitHub repo"
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Loading…' : 'Fetch PR metrics'}
-        </button>
-      </form>
+      {liveOk ? (
+        <form className="scenario-form" onSubmit={loadGithub}>
+          <input
+            value={owner}
+            onChange={(e) => setOwner(e.target.value)}
+            placeholder="owner"
+            aria-label="GitHub owner"
+          />
+          <input
+            value={repo}
+            onChange={(e) => setRepo(e.target.value)}
+            placeholder="repo"
+            aria-label="GitHub repo"
+          />
+          <button type="submit" disabled={loading}>
+            {loading ? 'Loading…' : 'Fetch PR metrics'}
+          </button>
+        </form>
+      ) : (
+        <p className="muted">
+          Live GitHub fetch is disabled here — use the snapshot or CSV upload.
+        </p>
+      )}
       <button
         type="button"
         className="scenario-form"

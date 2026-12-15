@@ -47,6 +47,16 @@ export interface RegistryPayload {
   models: ModelSpec[]
 }
 
+export interface AppConfig {
+  environment: string
+  read_only: boolean
+  allow_scenario_writes: boolean
+  allow_github_live_fetch: boolean
+  github_token_configured: boolean
+  root_path: string
+  paper_pdf_path: string
+}
+
 export interface SimulationResponse {
   model_id: string
   result: Record<string, unknown>

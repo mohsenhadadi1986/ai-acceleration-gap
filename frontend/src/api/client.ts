@@ -2,6 +2,7 @@
 
 import { API_BASE_URL } from '../config'
 import type {
+  AppConfig,
   ParamValues,
   RegistryPayload,
   Scenario,
@@ -35,6 +36,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getConfig: () => request<AppConfig>('/config'),
+
   getRegistry: () => request<RegistryPayload>('/parameters'),
 
   simulate: (modelId: string, parameters: ParamValues) =>

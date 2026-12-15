@@ -155,3 +155,55 @@ def test_scenario_seeds(client: TestClient) -> None:
     ]
     assert erosion
     assert "R_dev0" in erosion[0]["parameters"]
+
+
+def test_public_config(client: TestClient) -> None:
+    res = client.get("/api/v1/config")
+    assert res.status_code == 200
+    body = res.json()
+    assert "allow_scenario_writes" in body
+    assert "read_only" in body
+    assert body["allow_scenario_writes"] is True  # test env defaults writable
+    assert body["read_only"] is False
+    assert "paper_pdf_path" in body
+
+
+def test_scenario_writes_blocked_when_read_only(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core import config as config_mod
+
+    monkeypatch.setenv("ALLOW_SCENARIO_WRITES", "false")
+    config_mod.get_settings.cache_clear()
+    try:
+        assert client.get("/api/v1/config").json()["allow_scenario_writes"] is False
+        res = client.post(
+            "/api/v1/scenarios",
+            json={
+                "title": "should fail",
+                "model_id": "team_bottleneck",
+                "parameters": {"G": 1.0, "V": 1.0},
+            },
+        )
+        assert res.status_code == 403
+    finally:
+        monkeypatch.delenv("ALLOW_SCENARIO_WRITES", raising=False)
+        config_mod.get_settings.cache_clear()
+
+
+def test_github_live_fetch_disabled(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core import config as config_mod
+
+    monkeypatch.setenv("ALLOW_GITHUB_LIVE_FETCH", "false")
+    config_mod.get_settings.cache_clear()
+    try:
+        res = client.get("/api/v1/github/pr-metrics?owner=fastapi&repo=fastapi")
+        assert res.status_code == 403
+        # Snapshot still works
+        snap = client.get("/api/v1/github/example-snapshot")
+        assert snap.status_code == 200
+    finally:
+        monkeypatch.delenv("ALLOW_GITHUB_LIVE_FETCH", raising=False)
+        config_mod.get_settings.cache_clear()

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, Field
 
+from app.core.config import get_settings
+from app.core.rate_limit import github_fetch_limiter
 from app.services.github_metrics import (
     GitHubMetricsError,
     fetch_pr_metrics,
@@ -34,15 +36,49 @@ class CsvMetricsBody(BaseModel):
     )
 
 
+def _client_key(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    if request.client:
+        return request.client.host
+    return "unknown"
+
+
 @router.get(
     "/pr-metrics",
     summary="Weekly PR opened/merged counts for a public repository",
 )
 def pr_metrics(
+    request: Request,
     owner: str = Query(..., min_length=1, examples=["fastapi"]),
     repo: str = Query(..., min_length=1, examples=["fastapi"]),
     max_pages: int = Query(default=5, ge=1, le=20),
 ) -> dict[str, Any]:
+    settings = get_settings()
+    if not settings.github_live_fetch_allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Live GitHub fetch is disabled on this deployment. "
+                "Use the committed fastapi snapshot or upload a CSV."
+            ),
+        )
+    # In production, prefer a configured token (anonymous GitHub limits are tiny).
+    if settings.environment == "production" and not settings.github_token.strip():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Live GitHub fetch needs GITHUB_TOKEN in production. "
+                "Use Load fastapi/fastapi snapshot or CSV upload instead."
+            ),
+        )
+    github_fetch_limiter.limit = settings.github_rate_limit_per_minute
+    if not github_fetch_limiter.allow(_client_key(request)):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many live GitHub fetches — try again in a minute, or use the CSV snapshot.",
+        )
     try:
         return fetch_pr_metrics(owner, repo, max_pages=max_pages)
     except GitHubMetricsError as exc:

@@ -7,7 +7,7 @@
 #   Health    http://localhost:8000/api/v1/health
 #
 # Hot-reload dev overlay:  docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-# Production overlay:      docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+# Production (self-contained, no host ports):  docker compose -f docker-compose.prod.yml up -d --build
 
 name: acceleration-gap
 
@@ -41,6 +41,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      # Local compose stays writable so instructors can save presets.
+      ALLOW_SCENARIO_WRITES: ${ALLOW_SCENARIO_WRITES:-true}
+      READ_ONLY: ${READ_ONLY:-false}
+      ALLOW_GITHUB_LIVE_FETCH: ${ALLOW_GITHUB_LIVE_FETCH:-true}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

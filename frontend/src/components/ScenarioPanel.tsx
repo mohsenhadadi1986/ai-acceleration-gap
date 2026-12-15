@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '../api/client'
+import { useAppConfig } from '../hooks/useAppConfig'
 import type { ParamValues, Scenario } from '../types/api'
 
 interface Props {
@@ -9,8 +10,10 @@ interface Props {
   onLoad: (parameters: ParamValues) => void
 }
 
-/** Save / load parameter presets via the scenarios API. */
+/** Save / load parameter presets via the scenarios API (save/delete gated by config). */
 export function ScenarioPanel({ modelId, values, onLoad }: Props) {
+  const { config } = useAppConfig()
+  const writable = config.allow_scenario_writes
   const [items, setItems] = useState<Scenario[]>([])
   const [title, setTitle] = useState('')
   const [notes, setNotes] = useState('')
@@ -32,6 +35,7 @@ export function ScenarioPanel({ modelId, values, onLoad }: Props) {
 
   async function handleSave(e: FormEvent) {
     e.preventDefault()
+    if (!writable) return
     setError(null)
     setStatus(null)
     try {
@@ -51,7 +55,7 @@ export function ScenarioPanel({ modelId, values, onLoad }: Props) {
   }
 
   async function handleDelete(id: string, isSeed: boolean) {
-    if (isSeed) return
+    if (!writable || isSeed) return
     setError(null)
     try {
       await api.deleteScenario(id)
@@ -66,26 +70,30 @@ export function ScenarioPanel({ modelId, values, onLoad }: Props) {
     <div className="scenario-panel">
       <h3>Saved scenarios</h3>
       <p className="muted">
-        Paper examples are pre-seeded. Save your own presets anonymously (no login).
+        {writable
+          ? 'Paper examples are pre-seeded. Save your own presets anonymously (no login).'
+          : 'Read-only deployment: load paper presets below. Saving new scenarios is disabled.'}
       </p>
 
-      <form className="scenario-form" onSubmit={handleSave}>
-        <input
-          type="text"
-          placeholder="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={200}
-        />
-        <input
-          type="text"
-          placeholder="Notes (optional)"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          maxLength={4000}
-        />
-        <button type="submit">Save current parameters</button>
-      </form>
+      {writable ? (
+        <form className="scenario-form" onSubmit={handleSave}>
+          <input
+            type="text"
+            placeholder="Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={200}
+          />
+          <input
+            type="text"
+            placeholder="Notes (optional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={4000}
+          />
+          <button type="submit">Save current parameters</button>
+        </form>
+      ) : null}
 
       {status ? <p className="status-ok">{status}</p> : null}
       {error ? <p className="status-err">{error}</p> : null}
@@ -102,7 +110,7 @@ export function ScenarioPanel({ modelId, values, onLoad }: Props) {
               <button type="button" onClick={() => onLoad(s.parameters as ParamValues)}>
                 Load
               </button>
-              {!s.is_seed ? (
+              {writable && !s.is_seed ? (
                 <button
                   type="button"
                   className="danger"
